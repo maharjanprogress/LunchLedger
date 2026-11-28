@@ -1,0 +1,92 @@
+package com.progress.lunchledger.payment;
+
+import com.progress.lunchledger.colleague.Colleague;
+import com.progress.lunchledger.colleague.ColleagueRepository;
+import com.progress.lunchledger.common.ApiException;
+import com.progress.lunchledger.common.Money;
+import com.progress.lunchledger.ledger.LedgerService;
+import com.progress.lunchledger.lunch.LunchService;
+import com.progress.lunchledger.payment.PaymentDtos.PaymentRequest;
+import com.progress.lunchledger.payment.PaymentDtos.PaymentResponse;
+import com.progress.lunchledger.user.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+@Service
+@RequiredArgsConstructor
+public class PaymentService {
+
+    private final PaymentRepository payments;
+    private final ColleagueRepository colleagues;
+    private final UserRepository users;
+    private final LedgerService ledger;
+    private final Clock clock;
+
+    @Transactional(readOnly = true)
+    public List<PaymentResponse> list(Long ownerId, LocalDate from, LocalDate to, Long colleagueId) {
+        return payments.findInRange(ownerId, from == null ? LunchService.MIN_DATE : from, to == null ? LunchService.MAX_DATE : to)
+                .stream()
+                .filter(p -> colleagueId == null || p.getColleague().getId().equals(colleagueId))
+                .map(PaymentResponse::of)
+                .toList();
+    }
+
+    @Transactional
+    public PaymentResponse create(Long ownerId, PaymentRequest req) {
+        Payment p = new Payment();
+        p.setOwner(users.getReferenceById(ownerId));
+        apply(ownerId, p, req);
+        payments.save(p);
+        payments.flush();
+        ledger.reallocate(Set.of(p.getColleague().getId()));
+        return PaymentResponse.of(p);
+    }
+
+    @Transactional
+    public PaymentResponse update(Long ownerId, Long id, PaymentRequest req) {
+        Payment p = owned(ownerId, id);
+        Set<Long> affected = new HashSet<>(Set.of(p.getColleague().getId()));
+        apply(ownerId, p, req);
+        affected.add(p.getColleague().getId());
+        payments.flush();
+        ledger.reallocate(affected);
+        return PaymentResponse.of(p);
+    }
+
+    @Transactional
+    public void delete(Long ownerId, Long id) {
+        Payment p = owned(ownerId, id);
+        Long colleagueId = p.getColleague().getId();
+        payments.delete(p);
+        payments.flush();
+        ledger.reallocate(Set.of(colleagueId));
+    }
+
+    private void apply(Long ownerId, Payment p, PaymentRequest req) {
+        Colleague c = colleagues.findOwned(req.colleagueId(), ownerId).orElseThrow(() -> ApiException.notFound("Colleague"));
+        if (c.isSelf()) {
+            throw ApiException.badRequest("You can't record a payment from yourself");
+        }
+        LocalDate today = LocalDate.now(clock);
+        LocalDate paidOn = req.paidOn() == null ? today : req.paidOn();
+        if (paidOn.isAfter(today)) {
+            throw ApiException.badRequest("Payment date can't be in the future");
+        }
+        p.setColleague(c);
+        p.setAmount(Money.of(req.amount()));
+        p.setPaidOn(paidOn);
+        p.setMethod(req.method() == null ? PaymentMethod.CASH : req.method());
+        p.setNote(req.note() == null || req.note().isBlank() ? null : req.note().trim());
+    }
+
+    private Payment owned(Long ownerId, Long id) {
+        return payments.findOwned(id, ownerId).orElseThrow(() -> ApiException.notFound("Payment"));
+    }
+}
