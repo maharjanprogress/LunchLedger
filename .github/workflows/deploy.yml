@@ -1,0 +1,64 @@
+name: Deploy
+
+# Every push to main: run the CI checks on GitHub-hosted runners, then deploy on the
+# self-hosted "lunch" runner (the production server) with Docker Compose.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy to lunch.progressproject.dpdns.org
+    needs: checks
+    runs-on: [self-hosted, Linux, X64]
+    environment:
+      name: production
+      url: https://lunch.progressproject.dpdns.org
+    env:
+      ENV_FILE: /home/deploy/lunchledger/.env
+      COMPOSE_FILE: Infra/docker-compose.prod.yml
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check production settings exist
+        run: |
+          if [ ! -f "$ENV_FILE" ]; then
+            echo "::error::$ENV_FILE is missing on the server (see Infra/.env.prod.example)"
+            exit 1
+          fi
+
+      - name: Build images
+        run: docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" build --pull
+
+      - name: Start / update containers
+        run: docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d --remove-orphans
+
+      - name: Wait until the app answers
+        run: |
+          port=$(grep -E '^FRONTEND_PORT=' "$ENV_FILE" | cut -d= -f2)
+          for i in $(seq 1 60); do
+            if curl -fsS "http://127.0.0.1:${port:-4200}/api/auth/providers" > /dev/null; then
+              echo "LunchLedger is up."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::LunchLedger did not become healthy in time"
+          docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" ps
+          docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" logs --tail=80 backend
+          exit 1
+
+      - name: Clean up old images
+        if: always()
+        run: docker image prune -f
