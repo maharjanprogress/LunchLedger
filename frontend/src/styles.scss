@@ -1,0 +1,223 @@
+@use 'sass:map';
+@use '@angular/material' as mat;
+
+// ---------------------------------------------------------------------------
+// Fonts (self-hosted Mukta; Material Symbols for icons)
+// ---------------------------------------------------------------------------
+$mukta-latin: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+$mukta-latin-ext: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+@each $w in (400, 500, 600, 700) {
+  @font-face { font-family: 'Mukta'; font-style: normal; font-weight: $w; font-display: swap; src: url('/fonts/mukta-#{$w}-latin.woff2') format('woff2'); unicode-range: $mukta-latin; }
+  @font-face { font-family: 'Mukta'; font-style: normal; font-weight: $w; font-display: swap; src: url('/fonts/mukta-#{$w}-latin-ext.woff2') format('woff2'); unicode-range: $mukta-latin-ext; }
+}
+
+// ---------------------------------------------------------------------------
+// Material theme: primary = blue ballpoint ink
+// ---------------------------------------------------------------------------
+$ink-palette: map.merge(mat.$blue-palette, (
+  10: #0A1A4A, 20: #0F2466, 25: #142C75, 30: #18337F, 35: #1B3888, 40: #1D3C8F,
+  50: #3A58AB, 60: #5773C6, 70: #7590E2, 80: #A9BCF6, 90: #DCE3FF, 95: #EEF1FF, 98: #F9F9FF, 99: #FEFBFF,
+));
+
+$light-theme: mat.define-theme((
+  color: (theme-type: light, primary: $ink-palette, tertiary: mat.$rose-palette),
+  typography: (brand-family: 'Mukta, system-ui, sans-serif', plain-family: 'Mukta, system-ui, sans-serif'),
+  density: (scale: 0),
+));
+$dark-theme: mat.define-theme((
+  color: (theme-type: dark, primary: $ink-palette, tertiary: mat.$rose-palette),
+  typography: (brand-family: 'Mukta, system-ui, sans-serif', plain-family: 'Mukta, system-ui, sans-serif'),
+  density: (scale: 0),
+));
+
+@include mat.core();
+
+// ---------------------------------------------------------------------------
+// Tokens
+// ---------------------------------------------------------------------------
+:root {
+  @include mat.all-component-themes($light-theme);
+
+  // Paper & ink
+  --ground: #F3F4F7;
+  --paper: #FFFFFF;
+  --paper-2: #F8F9FB;
+  --rule: #DCE0E8;
+  --rule-soft: #ECEEF3;
+  --margin-rule: #EBB3BC;
+  --ink: #1B2233;
+  --ink-2: #4A5470;
+  --ink-3: #65708A;
+  --ballpoint: #1D3C8F;
+  --ballpoint-soft: #E9EDFA;
+
+  // Bookcloth shell
+  --cloth: #9E1B32;
+  --cloth-deep: #84142A;
+  --cloth-ink: #FFFFFF;
+  --cloth-ink-2: #F6D3D9;
+  --cloth-hover: rgba(255, 255, 255, .10);
+  --rail-active-bg: #FFFFFF;
+  --rail-active-ink: #9E1B32;
+
+  // State (always paired with a label)
+  --ok: #1E7A4C;  --ok-bg: #E5F3EB;
+  --warn: #8A5A00; --warn-bg: #FBF0D9;
+  --partial: #1D3C8F; --partial-bg: #E9EDFA;
+  --danger: #B42318; --danger-bg: #FDECEA;
+
+  // Chart series (validated: light surface #FFF)
+  --series-others: #2A4DB0;
+  --series-me: #B8641A;
+
+  // Type: three sizes
+  --t-sm: 14px;
+  --t-md: 16px;
+  --t-lg: 26px;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(20, 28, 48, .06), 0 4px 14px rgba(20, 28, 48, .06);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+
+  color-scheme: light;
+}
+
+html.dark {
+  @include mat.all-component-colors($dark-theme);
+
+  --ground: #111318;
+  --paper: #191C23;
+  --paper-2: #1E222A;
+  --rule: #2D323D;
+  --rule-soft: #242832;
+  --margin-rule: #5C2A34;
+  --ink: #E9EBF1;
+  --ink-2: #B3B9C7;
+  --ink-3: #9198A8;
+  --ballpoint: #A9BCF6;
+  --ballpoint-soft: #232B44;
+
+  --cloth: #6F1426;
+  --cloth-deep: #5A0F1F;
+  --cloth-ink: #FBEFF1;
+  --cloth-ink-2: #E7BEC6;
+  --rail-active-bg: #F4DCE1;
+  --rail-active-ink: #5A0F1F;
+
+  --ok: #6CCB97;  --ok-bg: #16301F;
+  --warn: #E7B85A; --warn-bg: #33270F;
+  --partial: #A9BCF6; --partial-bg: #232B44;
+  --danger: #F2877C; --danger-bg: #3A1915;
+
+  --series-others: #6F8CE8;
+  --series-me: #C98340;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
+  color-scheme: dark;
+}
+
+// ---------------------------------------------------------------------------
+// Base
+// ---------------------------------------------------------------------------
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 var(--t-md)/1.5 Mukta, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--ballpoint);
+}
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--ballpoint); text-underline-offset: 3px; }
+::selection { background: var(--ballpoint); color: #fff; }
+:focus-visible { outline: 2px solid var(--ballpoint); outline-offset: 2px; border-radius: 4px; }
+* { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 10px; border: 2px solid var(--ground); }
+
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amt { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ballpoint); font-weight: 600; }
+.muted { color: var(--ink-2); }
+.small { font-size: var(--t-sm); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.mat-icon, .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-variation-settings: 'FILL' 0, 'wght' 400, 'opsz' 24; }
+
+// Material surface tweaks so dialogs/menus sit on the paper tokens
+.mat-mdc-dialog-surface { border-radius: 16px !important; }
+.mat-mdc-snack-bar-container .mdc-snackbar__surface { border-radius: 10px !important; }
+.mat-mdc-form-field { width: 100%; }
+.mdc-button { letter-spacing: 0 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+// ---------------------------------------------------------------------------
+// Shared layout vocabulary (khata pages)
+// ---------------------------------------------------------------------------
+.page { padding: 28px 36px 56px; max-width: 1280px; margin: 0 auto; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 22px; }
+.page-head h1 { font-size: var(--t-lg); line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+.page-head .sub { color: var(--ink-2); margin-top: 4px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.sheet { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); min-width: 0; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--rule); min-height: 56px; }
+.sheet-head h2 { font-size: var(--t-md); font-weight: 600; }
+.sheet-body { padding: 16px 20px; }
+
+/* A ruled ledger page: the red margin rule sits inside the sheet, past the avatar column. */
+.ruled { position: relative; }
+.ruled::before { content: ''; position: absolute; top: 0; bottom: 0; left: 64px; width: 1.5px; background: var(--margin-rule); pointer-events: none; }
+.ruled-row {
+  position: relative; display: grid; align-items: center; gap: 16px;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  padding: 12px 20px 12px 16px; border-bottom: 1px solid var(--rule-soft);
+  color: inherit; text-decoration: none; min-height: 60px;
+}
+.ruled-row:last-child { border-bottom: 0; }
+a.ruled-row, button.ruled-row { cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; width: 100%; text-align: left; font: inherit; }
+a.ruled-row:hover, button.ruled-row:hover { background: var(--paper-2); }
+.ruled-row .who { min-width: 0; padding-left: 12px; }
+.ruled-row .who b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ruled-row .who span { display: block; font-size: var(--t-sm); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ruled-row .fig { text-align: right; }
+
+/* The figures strip: a ruled line of totals, not a row of cards. */
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.strip > div { padding: 12px 18px; border-left: 1px solid var(--rule-soft); min-width: 0; }
+.strip > div:first-child { border-left: 0; padding-left: 0; }
+.strip dt { font-size: var(--t-sm); color: var(--ink-2); }
+.strip dd { margin: 0; font-size: var(--t-md); font-weight: 600; color: var(--ballpoint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.empty { padding: 40px 24px; text-align: center; color: var(--ink-2); display: grid; justify-items: center; gap: 8px; }
+.empty .mat-icon { width: 40px; height: 40px; font-size: 40px; color: var(--ink-3); }
+.empty b { color: var(--ink); font-size: var(--t-md); }
+
+.toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.toolbar .mat-mdc-form-field { width: auto; min-width: 200px; }
+.month-nav { display: inline-flex; align-items: center; gap: 2px; background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 2px; }
+.month-nav span { min-width: 150px; text-align: center; font-weight: 600; }
+
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.form-grid .full { grid-column: 1 / -1; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+
+.loading { display: grid; place-items: center; padding: 48px; }
+
+@media (max-width: 720px) {
+  .page { padding: 16px 14px 96px; }
+  .page-head { margin-bottom: 16px; }
+  .ruled::before { left: 56px; }
+  .ruled-row { padding: 12px 14px 12px 12px; gap: 10px; }
+  .strip { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  .strip > div { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule-soft); }
+  .strip > div:nth-child(-n+2) { border-top: 0; }
+  .form-grid { grid-template-columns: 1fr; }
+  .toolbar .mat-mdc-form-field { min-width: 0; flex: 1; }
+}

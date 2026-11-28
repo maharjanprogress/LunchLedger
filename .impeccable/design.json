@@ -1,0 +1,930 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T09:04:37+00:00",
+  "title": "Design System: LunchLedger",
+  "extensions": {
+    "colorMeta": {
+      "ballpoint": {
+        "role": "primary",
+        "displayName": "Ballpoint Blue",
+        "canonical": "#1D3C8F",
+        "purpose": "Every money figure, links, focus, caret, selection, chukta stroke, Material primary (tone 40 light / tone 80 dark).",
+        "tonalRamp": [
+          "#0A1A4A",
+          "#0F2466",
+          "#18337F",
+          "#1D3C8F",
+          "#3A58AB",
+          "#5773C6",
+          "#A9BCF6",
+          "#DCE3FF"
+        ],
+        "tonalRampSource": "Material primary palette $ink-palette in styles.scss (tones 10-90; tone 80 = dark --ballpoint, the dark-theme Material primary)",
+        "oklch": "oklch(38.7% 0.143 264.9)",
+        "dark": "#A9BCF6"
+      },
+      "ballpoint-soft": {
+        "role": "primary",
+        "displayName": "Ballpoint Wash",
+        "canonical": "#E9EDFA",
+        "purpose": "Selected person chip; part-paid wash.",
+        "tonalRamp": [
+          "#090B13",
+          "#21242D",
+          "#3C3F4A",
+          "#5A5D68",
+          "#7C808B",
+          "#A0A4B0",
+          "#C6CAD7",
+          "#EAEEFB"
+        ],
+        "oklch": "oklch(94.7% 0.018 272.3)",
+        "dark": "#232B44"
+      },
+      "cloth": {
+        "role": "secondary",
+        "displayName": "Bookcloth Red",
+        "canonical": "#9E1B32",
+        "purpose": "The binding: rail, phone top bar, FAB, auth cover, theme-color, bottom-nav active.",
+        "tonalRamp": [
+          "#220002",
+          "#490310",
+          "#731825",
+          "#A02F3C",
+          "#CB535C",
+          "#E98286",
+          "#FFB0B2",
+          "#FFE4E4"
+        ],
+        "oklch": "oklch(45.7% 0.164 18.1)",
+        "dark": "#6F1426"
+      },
+      "cloth-deep": {
+        "role": "secondary",
+        "displayName": "Deep Bookcloth",
+        "canonical": "#84142A",
+        "purpose": "Darker turn of the cloth.",
+        "tonalRamp": [
+          "#200003",
+          "#450A14",
+          "#6E202A",
+          "#993742",
+          "#C35A63",
+          "#E2878B",
+          "#FFB4B6",
+          "#FFE4E5"
+        ],
+        "oklch": "oklch(40.0% 0.145 17.1)",
+        "dark": "#5A0F1F"
+      },
+      "cloth-ink": {
+        "role": "secondary",
+        "displayName": "Cloth Ink",
+        "canonical": "#FFFFFF",
+        "purpose": "Brand, active items and counts on the cloth.",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#404040",
+          "#5D5D5D",
+          "#808080",
+          "#A4A4A4",
+          "#CACACA",
+          "#EEEEEE"
+        ],
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "dark": "#FBEFF1"
+      },
+      "cloth-ink-2": {
+        "role": "secondary",
+        "displayName": "Faded Cloth Ink",
+        "canonical": "#F6D3D9",
+        "purpose": "Idle nav labels, username and auth lede on the cloth.",
+        "tonalRamp": [
+          "#12080A",
+          "#2E1F22",
+          "#4E393D",
+          "#70555A",
+          "#95777D",
+          "#B79DA1",
+          "#D9C4C8",
+          "#FAEAEC"
+        ],
+        "oklch": "oklch(89.8% 0.040 6.3)",
+        "dark": "#E7BEC6"
+      },
+      "margin-rule": {
+        "role": "tertiary",
+        "displayName": "Margin Red",
+        "canonical": "#EBB3BC",
+        "purpose": "1.5px vertical margin rule inside ruled ledger sheets.",
+        "tonalRamp": [
+          "#160609",
+          "#341C20",
+          "#57343B",
+          "#7B4F57",
+          "#A17179",
+          "#C2989E",
+          "#E3C0C5",
+          "#FFE7EB"
+        ],
+        "oklch": "oklch(82.0% 0.066 7.9)",
+        "dark": "#5C2A34"
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Desk Ground",
+        "canonical": "#F3F4F7",
+        "purpose": "Page background behind sheets.",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#232426",
+          "#3F4042",
+          "#5D5D60",
+          "#7F8083",
+          "#A3A4A7",
+          "#C9CACD",
+          "#EDEEF1"
+        ],
+        "oklch": "oklch(96.7% 0.004 271.4)",
+        "dark": "#111318"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FFFFFF",
+        "purpose": "Sheets, dialogs, bars, tooltips, chips, tiles.",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#404040",
+          "#5D5D5D",
+          "#808080",
+          "#A4A4A4",
+          "#CACACA",
+          "#EEEEEE"
+        ],
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "dark": "#191C23"
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Paper Shade",
+        "canonical": "#F8F9FB",
+        "purpose": "Row hover; item-picker well.",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#232425",
+          "#3F4041",
+          "#5D5E5F",
+          "#7F8082",
+          "#A4A4A6",
+          "#C9CACC",
+          "#EDEEF0"
+        ],
+        "oklch": "oklch(98.2% 0.003 264.5)",
+        "dark": "#1E222A"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#DCE0E8",
+        "purpose": "Sheet borders, head dividers, strip hairlines, input strokes.",
+        "tonalRamp": [
+          "#090B10",
+          "#21242A",
+          "#3D4046",
+          "#5A5E64",
+          "#7D8087",
+          "#A1A5AC",
+          "#C7CBD2",
+          "#EAEFF7"
+        ],
+        "oklch": "oklch(90.6% 0.012 264.5)",
+        "dark": "#2D323D"
+      },
+      "rule-soft": {
+        "role": "neutral",
+        "displayName": "Soft Rule",
+        "canonical": "#ECEEF3",
+        "purpose": "Row separators, chart gridlines, strip dividers.",
+        "tonalRamp": [
+          "#0A0B0E",
+          "#222428",
+          "#3E4044",
+          "#5C5D62",
+          "#7E8085",
+          "#A3A4A9",
+          "#C8CACF",
+          "#ECEEF3"
+        ],
+        "oklch": "oklch(94.9% 0.007 268.5)",
+        "dark": "#242832"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1B2233",
+        "purpose": "Body text and names.",
+        "tonalRamp": [
+          "#080B12",
+          "#1F242E",
+          "#3A404E",
+          "#565D6F",
+          "#788094",
+          "#9DA5B6",
+          "#C4CAD8",
+          "#EAEEF9"
+        ],
+        "oklch": "oklch(25.4% 0.034 266.8)",
+        "dark": "#E9EBF1"
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink Second",
+        "canonical": "#4A5470",
+        "purpose": "Secondary lines, dates, labels, chart ticks.",
+        "tonalRamp": [
+          "#080B14",
+          "#1E2332",
+          "#383F53",
+          "#545D77",
+          "#75809C",
+          "#9BA4BC",
+          "#C3CADE",
+          "#E8EEFE"
+        ],
+        "oklch": "oklch(44.9% 0.048 269.2)",
+        "dark": "#B3B9C7"
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink Third",
+        "canonical": "#65708A",
+        "purpose": "Hints, empty-state icons, settled (.done) row text, hidden menu items.",
+        "tonalRamp": [
+          "#080B13",
+          "#1E2431",
+          "#383F51",
+          "#545D74",
+          "#758099",
+          "#9BA4BA",
+          "#C3CADC",
+          "#E9EEFC"
+        ],
+        "oklch": "oklch(54.6% 0.043 267.0)",
+        "dark": "#9198A8"
+      },
+      "ok": {
+        "role": "state",
+        "displayName": "Settled Green",
+        "canonical": "#1E7A4C",
+        "purpose": "Paid / settled status, CHUKTA stamp, payment lines.",
+        "tonalRamp": [
+          "#001103",
+          "#002D16",
+          "#094C2D",
+          "#1E6E45",
+          "#449366",
+          "#77B58F",
+          "#A7D8B9",
+          "#D4F9E1"
+        ],
+        "oklch": "oklch(51.5% 0.112 156.4)",
+        "dark": "#6CCB97"
+      },
+      "ok-bg": {
+        "role": "state",
+        "displayName": "Settled Wash",
+        "canonical": "#E5F3EB",
+        "purpose": "Background pairing for settled green.",
+        "tonalRamp": [
+          "#050E09",
+          "#1C2721",
+          "#38433D",
+          "#55615A",
+          "#77847D",
+          "#9BA8A1",
+          "#C1CEC7",
+          "#E5F3EB"
+        ],
+        "oklch": "oklch(95.1% 0.018 161.1)",
+        "dark": "#16301F"
+      },
+      "warn": {
+        "role": "state",
+        "displayName": "Pending Amber",
+        "canonical": "#8A5A00",
+        "purpose": "Unpaid / owes-you status.",
+        "tonalRamp": [
+          "#170700",
+          "#361E00",
+          "#593800",
+          "#7E540B",
+          "#A47634",
+          "#C49D69",
+          "#E5C59C",
+          "#FFEACB"
+        ],
+        "oklch": "oklch(50.8% 0.108 73.3)",
+        "dark": "#E7B85A"
+      },
+      "warn-bg": {
+        "role": "state",
+        "displayName": "Pending Wash",
+        "canonical": "#FBF0D9",
+        "purpose": "Background pairing for pending amber.",
+        "tonalRamp": [
+          "#0E0B05",
+          "#282319",
+          "#463F31",
+          "#655D4B",
+          "#887F6C",
+          "#ACA493",
+          "#D0CABC",
+          "#F3EEE4"
+        ],
+        "oklch": "oklch(95.8% 0.032 85.5)",
+        "dark": "#33270F"
+      },
+      "partial": {
+        "role": "state",
+        "displayName": "Partial Ink",
+        "canonical": "#1D3C8F",
+        "purpose": "Part paid and in credit; same ink as ballpoint by design.",
+        "tonalRamp": [
+          "#020726",
+          "#0F204D",
+          "#233C78",
+          "#3959A6",
+          "#587DCF",
+          "#83A3EA",
+          "#AFCAFF",
+          "#D9EFFF"
+        ],
+        "oklch": "oklch(38.7% 0.143 264.9)",
+        "dark": "#A9BCF6"
+      },
+      "partial-bg": {
+        "role": "state",
+        "displayName": "Partial Wash",
+        "canonical": "#E9EDFA",
+        "purpose": "Background pairing for partial.",
+        "tonalRamp": [
+          "#090B13",
+          "#21242D",
+          "#3C3F4A",
+          "#5A5D68",
+          "#7C808B",
+          "#A0A4B0",
+          "#C6CAD7",
+          "#EAEEFB"
+        ],
+        "oklch": "oklch(94.7% 0.018 272.3)",
+        "dark": "#232B44"
+      },
+      "danger": {
+        "role": "state",
+        "displayName": "Danger",
+        "canonical": "#B42318",
+        "purpose": "Errors and destructive confirmation only.",
+        "tonalRamp": [
+          "#220000",
+          "#4C0000",
+          "#78110A",
+          "#A7281D",
+          "#D24E3F",
+          "#EF8070",
+          "#FFB1A2",
+          "#FFE5DE"
+        ],
+        "oklch": "oklch(50.0% 0.182 29.5)",
+        "dark": "#F2877C"
+      },
+      "danger-bg": {
+        "role": "state",
+        "displayName": "Danger Wash",
+        "canonical": "#FDECEA",
+        "purpose": "Inline error note background.",
+        "tonalRamp": [
+          "#120807",
+          "#2D211F",
+          "#493C3B",
+          "#685A58",
+          "#8B7C7A",
+          "#B0A09F",
+          "#D7C6C4",
+          "#FBEAE8"
+        ],
+        "oklch": "oklch(95.6% 0.019 25.6)",
+        "dark": "#3A1915"
+      },
+      "series-others": {
+        "role": "data",
+        "displayName": "Colleagues Series",
+        "canonical": "#2A4DB0",
+        "purpose": "Bottom (colleagues') segment of stacked spending bars. Validated on #FFFFFF / dark #1A1D24.",
+        "tonalRamp": [
+          "#01062A",
+          "#0C1E53",
+          "#203980",
+          "#3557B0",
+          "#547BDA",
+          "#7FA2F3",
+          "#ACCAFF",
+          "#D8EFFF"
+        ],
+        "oklch": "oklch(45.6% 0.163 265.5)",
+        "dark": "#6F8CE8"
+      },
+      "series-me": {
+        "role": "data",
+        "displayName": "Turmeric Series",
+        "canonical": "#B8641A",
+        "purpose": "Top (my own share) segment of stacked spending bars. Validated on #FFFFFF / dark #1A1D24.",
+        "tonalRamp": [
+          "#1D0200",
+          "#401500",
+          "#662D00",
+          "#904700",
+          "#B86A2A",
+          "#D69363",
+          "#F5BD98",
+          "#FFE7D2"
+        ],
+        "oklch": "oklch(58.9% 0.135 55.6)",
+        "dark": "#C98340"
+      },
+      "identity-rust": {
+        "role": "identity",
+        "displayName": "Rust Identity",
+        "canonical": "#B4461B",
+        "purpose": "Avatar disc fill for colleagues whose id % 10 lands here; white initials >= 4.5:1. Same value in both themes.",
+        "tonalRamp": [
+          "#210000",
+          "#460C00",
+          "#6F2302",
+          "#9B3A14",
+          "#C55D38",
+          "#E38A6B",
+          "#FFB69D",
+          "#FFE6DB"
+        ],
+        "oklch": "oklch(53.7% 0.153 39.6)"
+      },
+      "identity-teal": {
+        "role": "identity",
+        "displayName": "Teal Identity",
+        "canonical": "#0E6F86",
+        "purpose": "Avatar disc fill for colleagues whose id % 10 lands here; white initials >= 4.5:1. Same value in both themes.",
+        "tonalRamp": [
+          "#000E16",
+          "#002A35",
+          "#024858",
+          "#18687C",
+          "#3F8CA2",
+          "#73AFC2",
+          "#A5D3E2",
+          "#D2F5FF"
+        ],
+        "oklch": "oklch(50.2% 0.088 219.6)"
+      },
+      "identity-violet": {
+        "role": "identity",
+        "displayName": "Violet Identity",
+        "canonical": "#6B3FB8",
+        "purpose": "Avatar disc fill for colleagues whose id % 10 lands here; white initials >= 4.5:1. Same value in both themes.",
+        "tonalRamp": [
+          "#100029",
+          "#2A1152",
+          "#48297E",
+          "#6842AE",
+          "#8A66D8",
+          "#AC91F2",
+          "#D0BCFF",
+          "#F2E6FF"
+        ],
+        "oklch": "oklch(48.6% 0.181 295.6)"
+      },
+      "identity-green": {
+        "role": "identity",
+        "displayName": "Green Identity",
+        "canonical": "#16774A",
+        "purpose": "Avatar disc fill for colleagues whose id % 10 lands here; white initials >= 4.5:1. Same value in both themes.",
+        "tonalRamp": [
+          "#001104",
+          "#002D16",
+          "#064D2D",
+          "#1C6E46",
+          "#439367",
+          "#76B58F",
+          "#A7D8B9",
+          "#D4F9E1"
+        ],
+        "oklch": "oklch(50.4% 0.112 157.2)"
+      },
+      "identity-ochre": {
+        "role": "identity",
+        "displayName": "Ochre Identity",
+        "canonical": "#9A5B05",
+        "purpose": "Avatar disc fill for colleagues whose id % 10 lands here; white initials >= 4.5:1. Same value in both themes.",
+        "tonalRamp": [
+          "#1A0500",
+          "#3B1A00",
+          "#5F3300",
+          "#864E03",
+          "#AD7130",
+          "#CC9967",
+          "#ECC19A",
+          "#FFE8CA"
+        ],
+        "oklch": "oklch(53.1% 0.118 64.5)"
+      },
+      "identity-rose": {
+        "role": "identity",
+        "displayName": "Rose Identity",
+        "canonical": "#B0306A",
+        "purpose": "Avatar disc fill for colleagues whose id % 10 lands here; white initials >= 4.5:1. Same value in both themes.",
+        "tonalRamp": [
+          "#21000B",
+          "#470224",
+          "#701640",
+          "#9D2C5E",
+          "#C75081",
+          "#E580A5",
+          "#FFAECB",
+          "#FFE2EF"
+        ],
+        "oklch": "oklch(52.1% 0.171 357.3)"
+      },
+      "identity-cornflower": {
+        "role": "identity",
+        "displayName": "Cornflower Identity",
+        "canonical": "#3E5BB0",
+        "purpose": "Avatar disc fill for colleagues whose id % 10 lands here; white initials >= 4.5:1. Same value in both themes.",
+        "tonalRamp": [
+          "#020725",
+          "#12204C",
+          "#273B77",
+          "#3E58A4",
+          "#5D7CCE",
+          "#86A2E8",
+          "#B2CAFF",
+          "#DBEEFF"
+        ],
+        "oklch": "oklch(49.4% 0.139 267.1)"
+      },
+      "identity-olive": {
+        "role": "identity",
+        "displayName": "Olive Identity",
+        "canonical": "#5F6B12",
+        "purpose": "Avatar disc fill for colleagues whose id % 10 lands here; white initials >= 4.5:1. Same value in both themes.",
+        "tonalRamp": [
+          "#0A0D00",
+          "#222800",
+          "#3D4506",
+          "#5A6419",
+          "#7B883D",
+          "#A0AC6F",
+          "#C7D1A0",
+          "#EBF4CE"
+        ],
+        "oklch": "oklch(50.1% 0.108 117.5)"
+      },
+      "identity-brick": {
+        "role": "identity",
+        "displayName": "Brick Identity",
+        "canonical": "#8A3B2B",
+        "purpose": "Avatar disc fill for colleagues whose id % 10 lands here; white initials >= 4.5:1. Same value in both themes.",
+        "tonalRamp": [
+          "#1C0201",
+          "#3F150D",
+          "#652C21",
+          "#8E4637",
+          "#B66857",
+          "#D59182",
+          "#F3BBAE",
+          "#FFE5DD"
+        ],
+        "oklch": "oklch(45.6% 0.112 33.1)"
+      },
+      "identity-pine": {
+        "role": "identity",
+        "displayName": "Pine Identity",
+        "canonical": "#0D6E64",
+        "purpose": "Avatar disc fill for colleagues whose id % 10 lands here; white initials >= 4.5:1. Same value in both themes.",
+        "tonalRamp": [
+          "#00100D",
+          "#002C27",
+          "#084A43",
+          "#1D6B62",
+          "#438F85",
+          "#76B2A9",
+          "#A7D6CE",
+          "#D4F7F1"
+        ],
+        "oklch": "oklch(48.5% 0.083 183.7)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Auth cover headline only (28px under 900px)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles, dashboard sentence heading, auth form titles, save-bar total (--t-lg)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sheet headings, names in rows, entry titles, buttons (--t-md, 600)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and inputs (--t-md)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Secondary lines, dates, strip dt, status words, hints (--t-sm)."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Every money amount, in ballpoint, tabular, nowrap (.amt)."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Data-ink annotation only: chart ticks, bottom-nav labels, quantity badges, tags."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "CHUKTA stamp only; uppercase, tracked."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 1px 2px rgba(20, 28, 48, .06), 0 4px 14px rgba(20, 28, 48, .06)",
+        "dark": "0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25)",
+        "purpose": "--shadow: chart tooltip and the active person card in the lunch editor."
+      },
+      {
+        "name": "save-bar",
+        "value": "0 -6px 18px rgba(20, 28, 48, .06)",
+        "purpose": "Fixed lunch-editor save bar, casting upward."
+      },
+      {
+        "name": "cloth-fab",
+        "value": "0 4px 12px rgba(158, 27, 50, .35)",
+        "purpose": "Phone bottom-bar Record lunch FAB."
+      },
+      {
+        "name": "cover-sample",
+        "value": "0 10px 30px rgba(40, 0, 10, .25)",
+        "purpose": "Example khata page lying on the auth cover."
+      },
+      {
+        "name": "logo-ring",
+        "value": "0 0 0 1.5px rgba(255, 255, 255, .5)",
+        "purpose": "Ring around the logo mark on the cloth."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "--ease-out: the single easing for every transition and the chukta animation."
+      },
+      {
+        "name": "state-fast",
+        "value": "150ms",
+        "purpose": "Nav link, person chip colour/background/border changes."
+      },
+      {
+        "name": "press",
+        "value": "120ms",
+        "purpose": "Menu tile border and press scale (.97)."
+      },
+      {
+        "name": "card-activate",
+        "value": "200ms",
+        "purpose": "Person card border and Lift shadow when it becomes active."
+      },
+      {
+        "name": "chukta-draw",
+        "value": "700ms, 150ms delay",
+        "purpose": "Ballpoint diagonal draws itself (stroke-dashoffset 100 -> 0) once, when a payment settles the row."
+      },
+      {
+        "name": "chukta-stamp-pop",
+        "value": "350ms, 750ms delay",
+        "purpose": "ll-stamp [pop]: scales 1.4 -> 1 (keeping its -5deg tilt) and fades in after the stroke."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "prefers-reduced-motion collapses all animation and transition durations."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "dashboard-stack",
+        "value": "1100px",
+        "purpose": "Dashboard two-column grid collapses (editor at 1080px)."
+      },
+      {
+        "name": "shell",
+        "value": "900px",
+        "purpose": "Rail -> cloth top bar + paper bottom bar with FAB."
+      },
+      {
+        "name": "ledger-reflow",
+        "value": "760px",
+        "purpose": "Ledger rows become two-line grids; column head hidden."
+      },
+      {
+        "name": "phone",
+        "value": "720px",
+        "purpose": "Page padding 16/14px, strip 2-col, forms 1-col, margin rule to 56px."
+      },
+      {
+        "name": "editor-compact",
+        "value": "560px",
+        "purpose": "Editor line items and menu tiles compact."
+      }
+    ],
+    "theming": {
+      "darkSelector": "html.dark",
+      "storageKey": "ll.theme",
+      "themeColorMeta": {
+        "light": "#9E1B32",
+        "dark": "#6F1426"
+      },
+      "darkOnlyTokens": {
+        "rail-active-bg": "#F4DCE1",
+        "rail-active-ink": "#5A0F1F"
+      },
+      "lightOnlyAliases": {
+        "rail-active-bg": "{colors.paper}",
+        "rail-active-ink": "{colors.cloth}",
+        "cloth-hover": "rgba(255, 255, 255, .10)"
+      },
+      "materialTheme": "M3 define-theme; primary = $ink-palette (light: tone 40 #1D3C8F = --ballpoint; dark: tone 80 #A9BCF6 = dark --ballpoint), tertiary = rose; typography Mukta; density 0."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Filled ballpoint M3 pill; one main action per view (Record lunch, Save).",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg>Record lunch</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 24px 0 16px; border: 0; border-radius: 999px; background: var(--ballpoint, #1D3C8F); color: #fff; font: 600 16px/1 Mukta, system-ui, sans-serif; letter-spacing: 0; cursor: pointer; transition: box-shadow .15s var(--ease-out, cubic-bezier(.16, 1, .3, 1)), filter .15s var(--ease-out, cubic-bezier(.16, 1, .3, 1)); } .ds-btn-primary:hover { filter: brightness(1.12); box-shadow: 0 1px 3px rgba(20, 28, 48, .2); } .ds-btn-primary:focus-visible { outline: 2px solid var(--ballpoint, #1D3C8F); outline-offset: 2px; } .ds-btn-primary:active { filter: brightness(.95); }"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "Stroked M3 pill with ballpoint label; the secondary action beside the primary.",
+      "html": "<button class=\"ds-btn-outlined\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-2 0H3V6h14v8zm-7-7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3zm13 0v11c0 1.1-.9 2-2 2H4v-2h17V7h2z\"/></svg>Record payment</button>",
+      "css": ".ds-btn-outlined { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 24px 0 16px; border: 1px solid var(--ink-3, #65708A); border-radius: 999px; background: transparent; color: var(--ballpoint, #1D3C8F); font: 600 16px/1 Mukta, system-ui, sans-serif; letter-spacing: 0; cursor: pointer; transition: background-color .15s var(--ease-out, cubic-bezier(.16, 1, .3, 1)); } .ds-btn-outlined:hover { background: var(--ballpoint-soft, #E9EDFA); } .ds-btn-outlined:focus-visible { outline: 2px solid var(--ballpoint, #1D3C8F); outline-offset: 2px; }"
+    },
+    {
+      "name": "Bookcloth Rail",
+      "kind": "nav",
+      "refersTo": "rail",
+      "description": "Desktop navigation bound in red cloth: idle links in faded cloth ink, active link as a white chip with cloth-red text, counts as pills, the Record lunch CTA at the foot.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-brand\" href=\"#\">LunchLedger</a><a class=\"ds-rail-link on\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z\"/></svg><span>Dashboard</span></a><a class=\"ds-rail-link\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z\"/></svg><span>Colleagues</span></a><a class=\"ds-rail-link\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z\"/></svg><span>Friends</span><span class=\"ds-rail-count\">1</span></a><a class=\"ds-rail-record\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg>Record lunch</a></nav>",
+      "css": ".ds-rail { display: flex; flex-direction: column; gap: 2px; width: 248px; padding: 20px 14px 14px; background: var(--cloth, #9E1B32); color: var(--cloth-ink, #FFFFFF); font-family: Mukta, system-ui, sans-serif; } .ds-rail-brand { color: var(--cloth-ink, #FFFFFF); text-decoration: none; font-weight: 700; font-size: 20px; padding: 2px 8px 18px; } .ds-rail-link { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 8px; color: var(--cloth-ink-2, #F6D3D9); text-decoration: none; font-weight: 500; font-size: 16px; transition: background-color .15s var(--ease-out, cubic-bezier(.16, 1, .3, 1)), color .15s var(--ease-out, cubic-bezier(.16, 1, .3, 1)); } .ds-rail-link:hover { background: rgba(255, 255, 255, .10); color: var(--cloth-ink, #FFFFFF); } .ds-rail-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; } .ds-rail-link.on { background: var(--rail-active-bg, #FFFFFF); color: var(--rail-active-ink, #9E1B32); font-weight: 600; } .ds-rail-count { margin-left: auto; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 10px; background: rgba(255, 255, 255, .22); color: #fff; font-size: 13px; font-weight: 600; display: grid; place-items: center; font-variant-numeric: tabular-nums; } .ds-rail-record { margin-top: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 10px; background: var(--rail-active-bg, #FFFFFF); color: var(--rail-active-ink, #9E1B32); text-decoration: none; font-weight: 600; font-size: 16px; } .ds-rail-record:hover { filter: brightness(.96); } .ds-rail-record:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ruled Ledger Sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "Paper sheet with a head row and ruled rows; the pale red margin rule sits past the avatar column, every figure is right-aligned ballpoint, and a settled colleague stays as a grey struck row with its CHUKTA stamp.",
+      "html": "<section class=\"ds-sheet\"><div class=\"ds-sheet-head\"><h2>Who owes you</h2><a href=\"#\">All colleagues</a></div><div class=\"ds-ruled\"><a class=\"ds-row\" href=\"#\"><span class=\"ds-av\" style=\"background:#9A5B05\">SK</span><span class=\"ds-who\"><b>Shyam Karki</b><span>6 unpaid lunches · last lunch today</span></span><span class=\"ds-amt\">Rs. 1,420.50</span></a><a class=\"ds-row\" href=\"#\"><span class=\"ds-av\" style=\"background:#3E5BB0\">BT</span><span class=\"ds-who\"><b>Bibek Thapa</b><span>3 unpaid lunches · last lunch 2 days ago</span></span><span class=\"ds-amt\">Rs. 1,090.00</span></a><a class=\"ds-row done\" href=\"#\"><span class=\"ds-av\" style=\"background:#16774A\">RS</span><span class=\"ds-who\"><b>Ram Shrestha</b><span>all paid up · last lunch yesterday</span></span><span class=\"ds-amt\">Rs. 0.00</span><svg class=\"ds-strike\" viewBox=\"0 0 100 10\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0.5 7.2 C 30 6.2, 62 4.4, 99.5 2.6\" pathLength=\"100\" vector-effect=\"non-scaling-stroke\"/></svg><span class=\"ds-stamp\">Chukta</span></a></div></section>",
+      "css": ".ds-sheet { background: var(--paper, #FFFFFF); border: 1px solid var(--rule, #DCE0E8); border-radius: 12px; font-family: Mukta, system-ui, sans-serif; color: var(--ink, #1B2233); max-width: 560px; } .ds-sheet-head { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 14px 20px; border-bottom: 1px solid var(--rule, #DCE0E8); } .ds-sheet-head h2 { margin: 0; font-size: 16px; font-weight: 600; } .ds-sheet-head a { color: var(--ballpoint, #1D3C8F); font-weight: 600; font-size: 14px; text-decoration: none; } .ds-ruled { position: relative; } .ds-ruled::before { content: ''; position: absolute; top: 0; bottom: 0; left: 64px; width: 1.5px; background: var(--margin-rule, #EBB3BC); pointer-events: none; } .ds-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 16px; align-items: center; min-height: 60px; padding: 12px 20px 12px 16px; border-bottom: 1px solid var(--rule-soft, #ECEEF3); color: inherit; text-decoration: none; } .ds-row:last-child { border-bottom: 0; } .ds-row:hover { background: var(--paper-2, #F8F9FB); } .ds-row:focus-visible { outline: 2px solid var(--ballpoint, #1D3C8F); outline-offset: -2px; } .ds-av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 600; font-size: 13px; letter-spacing: .02em; } .ds-who { min-width: 0; padding-left: 12px; display: grid; } .ds-who b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-who span { font-size: 14px; color: var(--ink-2, #4A5470); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-amt { color: var(--ballpoint, #1D3C8F); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; } .ds-row { position: relative; } .ds-row.done .ds-who b, .ds-row.done .ds-amt { color: var(--ink-3, #65708A); } .ds-strike { position: absolute; left: 76px; right: 20px; top: calc(50% - 6px); width: calc(100% - 96px); height: 12px; overflow: visible; pointer-events: none; } .ds-strike path { fill: none; stroke: var(--ballpoint, #1D3C8F); stroke-width: 1.6px; stroke-linecap: round; opacity: .55; } .ds-stamp { position: absolute; right: 120px; top: calc(50% - 10px); transform: rotate(-5deg); border: 1.5px solid var(--ok, #1E7A4C); color: var(--ok, #1E7A4C); background: var(--paper, #FFFFFF); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 0 6px; border-radius: 4px; line-height: 18px; white-space: nowrap; }"
+    },
+    {
+      "name": "Figures Strip",
+      "kind": "custom",
+      "refersTo": "figures-strip-value",
+      "description": "Summary totals as one ruled line between two hairlines, not a row of cards.",
+      "html": "<dl class=\"ds-strip\"><div><dt>Today</dt><dd>Rs. 580.00</dd></div><div><dt>This week</dt><dd>Rs. 580.00</dd></div><div><dt>November</dt><dd>Rs. 8,690.50</dd></div><div><dt>Collected, all time</dt><dd>Rs. 2,750.00</dd></div></dl>",
+      "css": ".ds-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; border-top: 1px solid var(--rule, #DCE0E8); border-bottom: 1px solid var(--rule, #DCE0E8); font-family: Mukta, system-ui, sans-serif; } .ds-strip > div { padding: 12px 18px; border-left: 1px solid var(--rule-soft, #ECEEF3); min-width: 0; } .ds-strip > div:first-child { border-left: 0; padding-left: 0; } .ds-strip dt { font-size: 14px; color: var(--ink-2, #4A5470); } .ds-strip dd { margin: 0; font-size: 16px; font-weight: 600; color: var(--ballpoint, #1D3C8F); font-variant-numeric: tabular-nums; white-space: nowrap; }"
+    },
+    {
+      "name": "Chukta Strike",
+      "kind": "custom",
+      "refersTo": "chukta-stamp",
+      "description": "Signature settled mark (ll-chukta + shared ll-stamp): a ballpoint diagonal inset by --chukta-left/--chukta-right and a tilted CHUKTA stamp at --stamp-right; stroke-only (showStamp=false) on dense lists. Draws itself once when a payment settles the lunch (hover replays here for preview).",
+      "html": "<div class=\"ds-krow\"><span class=\"ds-kd\">Thu</span><span class=\"ds-kn\">Ram · Momo ×2, Coke</span><span class=\"ds-ka\">Rs. 420.00</span><svg class=\"ds-kline\" viewBox=\"0 0 100 10\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0.5 7.2 C 30 6.2, 62 4.4, 99.5 2.6\" pathLength=\"100\" vector-effect=\"non-scaling-stroke\"/></svg><span class=\"ds-kstamp\">Chukta</span></div>",
+      "css": ".ds-krow { position: relative; display: grid; grid-template-columns: 40px 1fr auto; gap: 16px; align-items: center; min-height: 44px; padding: 9px 18px; background: var(--paper, #FFFFFF); border-top: 1px solid var(--rule-soft, #ECEEF3); border-bottom: 1px solid var(--rule-soft, #ECEEF3); font-family: Mukta, system-ui, sans-serif; max-width: 460px; } .ds-kd { color: var(--ink-3, #65708A); font-size: 14px; } .ds-kn { color: var(--ink-3, #65708A); } .ds-ka { color: var(--ink-3, #65708A); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-kline { position: absolute; left: 70px; right: 0; top: calc(50% - 6px); width: calc(100% - 70px); height: 12px; overflow: visible; pointer-events: none; } .ds-kline path { fill: none; stroke: var(--ballpoint, #1D3C8F); stroke-width: 1.6px; stroke-linecap: round; opacity: .55; stroke-dasharray: 100; stroke-dashoffset: 0; } .ds-krow:hover .ds-kline path { animation: ds-kdraw .7s var(--ease-out, cubic-bezier(.16, 1, .3, 1)) .15s both; } .ds-kstamp { position: absolute; right: 118px; top: calc(50% - 10px); transform: rotate(-5deg); white-space: nowrap; border: 1.5px solid var(--ok, #1E7A4C); color: var(--ok, #1E7A4C); background: var(--paper, #FFFFFF); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 0 6px; border-radius: 4px; line-height: 18px; } .ds-krow:hover .ds-kstamp { animation: ds-kpop .35s var(--ease-out, cubic-bezier(.16, 1, .3, 1)) .75s both; } @keyframes ds-kdraw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } } @keyframes ds-kpop { from { opacity: 0; transform: rotate(-5deg) scale(1.4); } to { opacity: 1; transform: rotate(-5deg) scale(1); } } @media (prefers-reduced-motion: reduce) { .ds-krow:hover .ds-kline path, .ds-krow:hover .ds-kstamp { animation: none; } }"
+    },
+    {
+      "name": "Status",
+      "kind": "chip",
+      "refersTo": "status-unpaid",
+      "description": "A status said once: 16px outlined icon plus a 14px word in the state colour, no fill, no pill.",
+      "html": "<div class=\"ds-stats\"><span class=\"ds-st ds-st-warn\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z\"/></svg>Unpaid</span><span class=\"ds-st ds-st-partial\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16v8l5.66 5.66A7.97 7.97 0 0 1 12 20z\"/></svg>Part paid · Rs. 120.00 left</span><span class=\"ds-st ds-st-ok\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm4.59-12.42L10 14.17l-2.59-2.58L6 13l4 4 8-8-1.41-1.42z\"/></svg>Paid</span></div>",
+      "css": ".ds-stats { display: flex; gap: 20px; flex-wrap: wrap; font-family: Mukta, system-ui, sans-serif; } .ds-st { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 500; white-space: nowrap; } .ds-st-warn { color: var(--warn, #8A5A00); } .ds-st-partial { color: var(--partial, #1D3C8F); } .ds-st-ok { color: var(--ok, #1E7A4C); }"
+    },
+    {
+      "name": "Person Chip",
+      "kind": "chip",
+      "refersTo": "person-chip",
+      "description": "Lunch-editor participant toggle: rule-bordered paper pill; pressed state takes the ballpoint wash and border.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-pchip on\" aria-pressed=\"true\"><span class=\"ds-pav\" style=\"background:#0E6F86\">AG</span>Anisha</button><button class=\"ds-pchip\" aria-pressed=\"false\"><span class=\"ds-pav\" style=\"background:#16774A\">RS</span>Ram</button><button class=\"ds-pchip on\" aria-pressed=\"true\"><span class=\"ds-pav\" style=\"background:var(--ballpoint, #1D3C8F)\">Me</span>Me</button></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-pchip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 6px; border-radius: 999px; border: 1px solid var(--rule, #DCE0E8); background: var(--paper, #FFFFFF); color: var(--ink-2, #4A5470); font: 500 14px Mukta, system-ui, sans-serif; cursor: pointer; transition: background-color .15s var(--ease-out, cubic-bezier(.16, 1, .3, 1)), border-color .15s var(--ease-out, cubic-bezier(.16, 1, .3, 1)), color .15s var(--ease-out, cubic-bezier(.16, 1, .3, 1)); } .ds-pchip:hover { border-color: var(--ink-3, #65708A); } .ds-pchip:focus-visible { outline: 2px solid var(--ballpoint, #1D3C8F); outline-offset: 2px; } .ds-pchip.on { background: var(--ballpoint-soft, #E9EDFA); border-color: var(--ballpoint, #1D3C8F); color: var(--ink, #1B2233); } .ds-pav { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 10px; font-weight: 600; }"
+    },
+    {
+      "name": "Plain Input",
+      "kind": "input",
+      "refersTo": "input-plain",
+      "description": "Bespoke editor field (price cells, item search): rule stroke, 8px radius; focus swaps the stroke for a 2px ballpoint outline. Material fields are used everywhere else.",
+      "html": "<label class=\"ds-in-wrap\"><span>Price</span><input class=\"ds-input\" value=\"220.50\" inputmode=\"decimal\"></label>",
+      "css": ".ds-in-wrap { display: grid; gap: 4px; font: 400 14px Mukta, system-ui, sans-serif; color: var(--ink-2, #4A5470); max-width: 160px; } .ds-input { height: 40px; border: 1px solid var(--rule, #DCE0E8); border-radius: 8px; background: var(--paper, #FFFFFF); color: var(--ink, #1B2233); padding: 0 12px; font: 400 16px Mukta, system-ui, sans-serif; text-align: right; font-variant-numeric: tabular-nums; } .ds-input:hover { border-color: var(--ink-3, #65708A); } .ds-input:focus { outline: 2px solid var(--ballpoint, #1D3C8F); outline-offset: -1px; border-color: transparent; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Hisab Khata",
+    "overview": "LunchLedger is a shopkeeper's account book for lunch. The app is bound in red bookcloth: a sticky rail on desktop, a red top bar on the phone, a red cover on the sign-in screen. Inside the binding everything is ruled paper. Every colleague has a page, each lunch is a line written in blue ballpoint, and when a person's repayments reach a lunch, that line gets crossed off with a ballpoint diagonal and a small green CHUKTA (\"settled\") stamp. All of the visual system follows from that one picture. Cloth is the cover, paper is where the work happens, and ballpoint is the only ink figures are written in.\n\nThe density is set by a working ledger, not a marketing dashboard. Summary totals run as one ruled strip between two hairlines, not as a row of metric cards. Lists are ruled pages with a pale red margin line past the avatar column, 60px rows, and figures right-aligned in tabular columns. The type is Mukta at three sizes, and weight does most of the hierarchy work. Colour is kept for meaning. Blue means money or an action, cloth red means the binding, and green, amber and red are used only for status, always with an icon and a word.\n\nThe system explicitly rejects the category default: a white fintech dashboard of same-size metric cards with a single green accent. Controls are standard Angular Material 18 (Material 3), themed with the ballpoint palette and Mukta. The table-side lunch editor is the exception. It uses bespoke chips, menu tiles and plain inputs so a whole lunch can be recorded quickly on a phone.",
+    "keyCharacteristics": [
+      "Red bookcloth shell (rail, top bar, FAB, auth cover) around cool ruled-paper sheets.",
+      "Every money figure in blue ballpoint, semibold, tabular, two decimals, never wrapped.",
+      "Ruled ledger lists with a 1.5px pale red margin rule and soft row hairlines.",
+      "The chukta strike: a ballpoint diagonal across every settled row, in grey ink, with a CHUKTA stamp wherever the row has room. It is drawn once, when a payment settles the row.",
+      "Three text sizes (14 / 16 / 26px). Weight and colour carry the hierarchy.",
+      "Flat paper. Shadows appear only on things that float or are active.",
+      "One identity hue per colleague, on their avatar disc. \"Me\" always wears ballpoint.",
+      "A full dark theme (class `html.dark`) that keeps the same roles: dark cloth, near-black paper, lighter ballpoint."
+    ],
+    "rules": [
+      {
+        "name": "The Ballpoint Rule",
+        "body": "Every money figure is written in ballpoint: blue, weight 600, tabular figures, `white-space: nowrap`, \"Rs.\" with two decimals. Blue is never used decoratively. If something is blue, it is a figure, a link, focus, or the primary action.",
+        "section": "colors"
+      },
+      {
+        "name": "The Bookcloth Rule",
+        "body": "Cloth red belongs to the binding only: rail, top bar, FAB, bottom-nav active mark, auth cover. A sheet, row or figure inside the paper never turns red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Said-Once Rule",
+        "body": "A status appears once per row, as a coloured icon plus a word (`ll-status`). Green, amber and danger red are never used as fills, borders or accents for anything other than state. Settled is said by the chukta strike itself. A paid ledger row drops its status word because the stamp says it. On dense list rows (dashboard Today, Recent lunches, the lunches list) and on narrow settled dashboard rows, the strike and grey ink carry \"settled\" without a stamp, and screen readers still hear \"Settled\". The strike is never used to mean anything else.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Sizes Rule",
+        "body": "App pages use 14, 16 and 26px (`--t-sm`, `--t-md`, `--t-lg`). Use weight and ink colour for any further hierarchy. The 12px micro size is only for annotating data or chrome. The 40px display size exists only on the auth cover.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Column Rule",
+        "body": "Every figure uses tabular numerals and is right-aligned in its own column, so paisa line up down the page. Dates use tabular numerals too.",
+        "section": "typography"
+      },
+      {
+        "name": "The Stamp Lettering Rule",
+        "body": "Uppercase, tracked lettering belongs to the CHUKTA stamp. Headings, labels and buttons stay in sentence case (Material's button letter-spacing is reset to 0).",
+        "section": "typography"
+      },
+      {
+        "name": "The Margin Rule",
+        "body": "A ruled ledger sheet carries a 1.5px Margin Red vertical line 64px from its left edge (56px on phones), just past the 32px avatar column. Writing starts after it.",
+        "section": "layout"
+      },
+      {
+        "name": "The Strip-Not-Cards Rule",
+        "body": "Summary totals sit in one `<dl>` strip between two hairline rules. Columns are split by soft vertical rules, labels are 14px Ink Second and values are ballpoint figures. Never present totals as a row of separate same-size cards.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Paper Rule",
+        "body": "Surfaces are flat at rest. A shadow means \"floating\" (tooltip, save bar, FAB, the sample page on the cover) or \"active\" (the person card being edited). Cards never get a resting shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** write every amount as a ballpoint figure: \"Rs.\" plus two decimals, weight 600, tabular, no wrap, right-aligned in its column.",
+      "**Do** put summary totals in one ruled strip (`<dl>` between two Rule hairlines, soft vertical dividers), and lists on ruled sheets with the Margin Red rule at 64px (56px on phones).",
+      "**Do** cross off every settled row with `ll-chukta` and grey its text to Ink Third. Show the stamp where the row has room, and only the stroke on dense lists. Animate it only at the moment a payment settles it; on later visits it is static.",
+      "**Do** say each status once, as a coloured icon plus a word. Drop the word when the CHUKTA stamp already says it.",
+      "**Do** keep cloth red on the binding (rail, top bar, FAB, bottom-nav active mark, auth cover) and paper inside it.",
+      "**Do** keep text to 14 / 16 / 26px and build hierarchy with weight (400 / 500 / 600 / 700) and the three inks.",
+      "**Do** give each colleague their identity hue on their avatar and keep it the same everywhere they appear. \"Me\" is always ballpoint.",
+      "**Do** define every new colour as a token on `:root` with a matching value under `html.dark`, and honour `prefers-reduced-motion` (all animations collapse to 0.01ms)."
+    ],
+    "donts": [
+      "**Don't** build a white fintech dashboard of same-size metric cards with one green accent. That is the category default this system rejects.",
+      "**Don't** use Settled Green, Pending Amber or Danger as decoration, fills or brand accents. They are state colours only and always come with a word.",
+      "**Don't** put cloth red inside a sheet, on a figure or on body text.",
+      "**Don't** round, abbreviate or wrap a money figure. The short \"1k / 2k\" forms are for chart axis ticks only.",
+      "**Don't** add a resting shadow to a sheet or row. Shadows are for floating or active things.",
+      "**Don't** use identity hues for text, borders or state, and don't add an eleventh hue without checking white initials reach 4.5:1 on it.",
+      "**Don't** set headings, labels or buttons in uppercase tracked lettering. That lettering is reserved for the CHUKTA stamp.",
+      "**Don't** strike through anything that is not settled. Hidden, archived or inactive items grey out to Ink Third instead.",
+      "**Don't** restyle the stamp inline. Use `ll-stamp`."
+    ]
+  }
+}

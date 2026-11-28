@@ -1,0 +1,100 @@
+<div class="page">
+  <header class="page-head">
+    <div><h1>Friends</h1><p class="sub">Link a friend to one of your colleagues and they can see exactly what they owe you.</p></div>
+  </header>
+
+  <section class="sheet find">
+    <div class="sheet-head"><h2>Find people on LunchLedger</h2></div>
+    <div class="sheet-body">
+      <label class="search"><mat-icon aria-hidden="true">person_search</mat-icon>
+        <input type="search" placeholder="Username, name, or exact email" [ngModel]="q" (ngModelChange)="onQuery($event)" aria-label="Search people" autocapitalize="none">
+        @if (searching()) { <mat-spinner diameter="18" /> }
+      </label>
+    </div>
+    @if (results(); as rs) {
+      <ul class="people">
+        @for (r of rs; track r.user.id) {
+          <li>
+            <ll-avatar [name]="r.user.fullName" [id]="r.user.id" [src]="r.user.avatarUrl" [size]="36" />
+            <span class="who"><b>{{ r.user.fullName }}</b><span>&#64;{{ r.user.username }}</span></span>
+            @switch (r.relation) {
+              @case ('FRIENDS') { <span class="small muted"><mat-icon class="mini">check</mat-icon>Friends</span> }
+              @case ('REQUEST_SENT') { <button mat-button (click)="dropRequest(r.requestId!, 'Request cancelled.')">Cancel request</button> }
+              @case ('REQUEST_RECEIVED') { <button mat-flat-button (click)="send(r)">Accept request</button> }
+              @default { <button mat-stroked-button (click)="send(r)"><mat-icon>person_add</mat-icon>Add friend</button> }
+            }
+          </li>
+        } @empty {
+          <li class="none">No one matches “{{ q }}”. Try their exact email.</li>
+        }
+      </ul>
+    }
+  </section>
+
+  @if (requests().incoming.length || requests().outgoing.length) {
+    <section class="sheet">
+      <div class="sheet-head"><h2>Requests</h2></div>
+      <ul class="people">
+        @for (r of requests().incoming; track r.id) {
+          <li>
+            <ll-avatar [name]="r.user.fullName" [id]="r.user.id" [src]="r.user.avatarUrl" [size]="36" />
+            <span class="who"><b>{{ r.user.fullName }}</b><span>&#64;{{ r.user.username }} wants to be friends</span></span>
+            <span class="btns">
+              <button mat-button (click)="dropRequest(r.id, 'Request declined.')">Decline</button>
+              <button mat-flat-button (click)="accept(r.id, r.user.fullName)">Accept</button>
+            </span>
+          </li>
+        }
+        @for (r of requests().outgoing; track r.id) {
+          <li>
+            <ll-avatar [name]="r.user.fullName" [id]="r.user.id" [src]="r.user.avatarUrl" [size]="36" />
+            <span class="who"><b>{{ r.user.fullName }}</b><span>&#64;{{ r.user.username }} · waiting for them to accept</span></span>
+            <button mat-button (click)="dropRequest(r.id, 'Request cancelled.')">Cancel</button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="sheet">
+    <div class="sheet-head"><h2>Your friends</h2></div>
+    @if (friends(); as list) {
+      <ul class="people">
+        @for (f of list; track f.user.id) {
+          <li>
+            <ll-avatar [name]="f.user.fullName" [id]="f.user.id" [src]="f.user.avatarUrl" [size]="36" />
+            <span class="who">
+              <b>{{ f.user.fullName }}</b>
+              <span>
+                &#64;{{ f.user.username }}
+                @if (f.myColleague) { · linked to <a [routerLink]="['/colleagues', f.myColleague.id]">{{ f.myColleague.name }}</a> in your khata }
+                @else { · not linked yet }
+                @if (f.tagsMe) { · <a routerLink="/tabs">you're on their khata</a> }
+              </span>
+            </span>
+            <span class="btns">
+              @if (f.myColleague) {
+                <button mat-button (click)="unlink(f)">Unlink</button>
+              } @else {
+                <button mat-stroked-button [matMenuTriggerFor]="linkMenu"><mat-icon>link</mat-icon>Link to colleague</button>
+                <mat-menu #linkMenu="matMenu">
+                  @for (c of unlinkedColleagues(); track c.id) {
+                    <button mat-menu-item (click)="link(f, c)">{{ c.name }}</button>
+                  } @empty {
+                    <a mat-menu-item routerLink="/colleagues"><mat-icon>person_add</mat-icon>Add a colleague first</a>
+                  }
+                </mat-menu>
+              }
+              <button mat-icon-button [matMenuTriggerFor]="fMenu" [attr.aria-label]="'More for ' + f.user.fullName"><mat-icon>more_vert</mat-icon></button>
+              <mat-menu #fMenu="matMenu"><button mat-menu-item (click)="unfriend(f)"><mat-icon>person_remove</mat-icon>Unfriend</button></mat-menu>
+            </span>
+          </li>
+        } @empty {
+          <li class="none-wide"><ll-empty icon="diversity_3" title="No friends yet" text="Search above for colleagues who use LunchLedger." /></li>
+        }
+      </ul>
+    } @else {
+      <div class="loading"><mat-spinner diameter="28" /></div>
+    }
+  </section>
+</div>
