@@ -1,0 +1,21 @@
+:host { display: block; }
+.sheet + .sheet { margin-top: 16px; }
+.search { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); max-width: 520px; }
+.search:focus-within { outline: 2px solid var(--ballpoint); outline-offset: -1px; border-color: transparent; }
+.search mat-icon { color: var(--ink-3); }
+.search input { border: 0; outline: 0; background: transparent; font: inherit; color: var(--ink); flex: 1; min-width: 0; }
+.people { list-style: none; margin: 0; padding: 0; }
+.people li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 16px 12px 20px; border-top: 1px solid var(--rule-soft); }
+.find .people li:first-child { border-top: 1px solid var(--rule); }
+.sheet-head + .people li:first-child { border-top: 0; }
+.who { display: grid; min-width: 0; }
+.who b { font-weight: 600; }
+.who span { font-size: var(--t-sm); color: var(--ink-2); }
+.btns { display: flex; gap: 6px; align-items: center; }
+.mini { width: 16px; height: 16px; font-size: 16px; vertical-align: -3px; margin-right: 2px; }
+.none { display: block !important; color: var(--ink-2); font-size: var(--t-sm); }
+.none-wide { display: block !important; }
+@media (max-width: 600px) {
+  .people li { grid-template-columns: 36px minmax(0, 1fr); }
+  .people li > :last-child { grid-column: 2; justify-self: start; }
+}

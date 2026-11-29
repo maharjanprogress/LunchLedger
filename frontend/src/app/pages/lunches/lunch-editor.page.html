@@ -1,0 +1,133 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>{{ editing() ? 'Edit lunch' : 'Record lunch' }}</h1>
+      <p class="sub">Pick the people, then tap what each one had.</p>
+    </div>
+  </header>
+
+  @if (ready()) {
+    <div class="layout">
+      <section class="sheet details">
+        <div class="sheet-body basics">
+          <mat-form-field>
+            <mat-label>Date</mat-label>
+            <input matInput [matDatepicker]="dp" [ngModel]="date()" (ngModelChange)="date.set($event)" [max]="maxDate" required>
+            <mat-datepicker-toggle matIconSuffix [for]="dp" />
+            <mat-datepicker #dp />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Restaurant</mat-label>
+            <mat-select [ngModel]="restaurantId()" (ngModelChange)="onRestaurantChange($event)" required>
+              @for (r of restaurants(); track r.id) { <mat-option [value]="r.id">{{ r.name }}@if (r.location) { <span class="opt-sub"> · {{ r.location }}</span> }</mat-option> }
+            </mat-select>
+            @if (!restaurants().length) { <mat-hint>No restaurants yet: add one</mat-hint> }
+          </mat-form-field>
+          <button mat-button type="button" class="new-r" (click)="newRestaurant()"><mat-icon>add_business</mat-icon>New restaurant</button>
+        </div>
+
+        <div class="people-head">
+          <h2>Who's eating?</h2>
+          <button mat-button type="button" (click)="newColleague()"><mat-icon>person_add</mat-icon>New person</button>
+        </div>
+        <div class="chips" role="group" aria-label="Participants">
+          @for (p of pickable(); track p.id) {
+            <button type="button" class="pchip" [class.on]="isIn(p.id)" [attr.aria-pressed]="isIn(p.id)" (click)="toggle(p.id)">
+              <ll-avatar [name]="p.name" [id]="p.id" [self]="p.self" [size]="24" />
+              <span>{{ p.name }}</span>
+              <mat-icon aria-hidden="true">{{ isIn(p.id) ? 'check' : 'add' }}</mat-icon>
+            </button>
+          }
+        </div>
+        <div class="sheet-body">
+          <mat-form-field>
+            <mat-label>Note (optional)</mat-label>
+            <input matInput [ngModel]="note()" (ngModelChange)="note.set($event)" maxlength="500" placeholder="e.g. Bibek's birthday treat">
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="orders">
+        @for (p of includedPeople(); track p.id) {
+          <article class="sheet person" [class.active]="active() === p.id">
+            <button type="button" class="p-head" (click)="active.set(p.id)" [attr.aria-expanded]="active() === p.id">
+              <ll-avatar [name]="p.name" [id]="p.id" [self]="p.self" [size]="32" />
+              <span class="p-name"><b>{{ p.name }}</b><span>{{ personLines(p.id).length ? plural(personLines(p.id).length, 'item') : 'Nothing yet' }}</span></span>
+              <span class="amt">{{ subtotal(p.id) | rs }}</span>
+            </button>
+
+            @if (personLines(p.id).length) {
+              <ul class="lines">
+                @for (l of personLines(p.id); track l.key) {
+                  <li>
+                    <span class="l-name">{{ l.itemName }}@if (l.foodItemId === null) { <em>custom</em> }</span>
+                    <span class="qty" role="group" [attr.aria-label]="'Quantity of ' + l.itemName">
+                      <button mat-icon-button type="button" (click)="setQty(p.id, l.key, -1)" [attr.aria-label]="'One less ' + l.itemName"><mat-icon>remove</mat-icon></button>
+                      <span class="num">{{ l.quantity }}</span>
+                      <button mat-icon-button type="button" (click)="setQty(p.id, l.key, 1)" [attr.aria-label]="'One more ' + l.itemName"><mat-icon>add</mat-icon></button>
+                    </span>
+                    <label class="price"><span class="sr-only">Price of {{ l.itemName }}</span>
+                      <input type="number" inputmode="decimal" min="0" step="0.01" [value]="l.unitPrice.toFixed(2)" (change)="setPrice(p.id, l.key, $any($event.target).value)">
+                    </label>
+                    <span class="num l-tot">{{ l.unitPrice * l.quantity | rs }}</span>
+                    <button mat-icon-button type="button" class="rm" (click)="removeLine(p.id, l.key)" [attr.aria-label]="'Remove ' + l.itemName"><mat-icon>close</mat-icon></button>
+                  </li>
+                }
+              </ul>
+            }
+
+            @if (active() === p.id) {
+              <div class="picker">
+                @if (menu(); as m) {
+                  @if (m.items.length > 10) {
+                    <input class="search" type="search" placeholder="Search {{ m.name }}'s menu" [ngModel]="menuQuery()" (ngModelChange)="menuQuery.set($event)" aria-label="Search menu">
+                  }
+                  <div class="menu" role="group" [attr.aria-label]="'Add to ' + p.name">
+                    @for (item of activeMenu(); track item.id) {
+                      <button type="button" class="mitem" (click)="tapItem(item)">
+                        <span class="mi-name">{{ item.name }}</span>
+                        <span class="mi-price num">{{ item.price | rs: true }}</span>
+                        @if (qtyOf(p.id, item.id); as q) { <span class="mi-q num" aria-label="already added">×{{ q }}</span> }
+                      </button>
+                    } @empty {
+                      <p class="muted small">{{ m.items.length ? 'Nothing matches.' : 'This menu is empty. Add a custom item below and it can be saved to the menu.' }}</p>
+                    }
+                  </div>
+                } @else if (restaurantId()) {
+                  <div class="loading small-load"><mat-spinner diameter="22" /></div>
+                } @else {
+                  <p class="muted small">Pick a restaurant to tap from its menu, or add a custom item.</p>
+                }
+                <form class="custom" (ngSubmit)="addCustom()">
+                  <input type="text" name="cname" placeholder="Custom item, e.g. Coke" [(ngModel)]="custom.name" aria-label="Custom item name" maxlength="120">
+                  <input type="number" name="cprice" inputmode="decimal" min="0" step="0.01" placeholder="Price" [(ngModel)]="custom.price" aria-label="Custom item price">
+                  <button mat-stroked-button type="submit" [disabled]="!custom.name.trim() || custom.price === null">Add</button>
+                  @if (restaurantId()) {
+                    <mat-checkbox name="csave" [(ngModel)]="custom.saveToMenu" class="save-menu">Save to menu</mat-checkbox>
+                  }
+                </form>
+              </div>
+            } @else {
+              <button mat-button type="button" class="add-more" (click)="active.set(p.id)"><mat-icon>add</mat-icon>Add items for {{ p.name }}</button>
+            }
+          </article>
+        } @empty {
+          <section class="sheet"><p class="sheet-body muted">Tick who's eating on the left to start.</p></section>
+        }
+      </section>
+    </div>
+
+    <footer class="savebar">
+      <div class="sum">
+        <span class="amt">{{ total() | rs }}</span>
+        <span class="small muted">{{ plural(lineCount(), 'item') }} · {{ plural(withItems(), 'person', 'people') }}@if (includedPeople().length > withItems()) { <span class="left-out"> · people without items are left out</span> }</span>
+      </div>
+      <a mat-button class="cancel" [routerLink]="cancelLink()">Cancel</a>
+      <button mat-flat-button (click)="save()" [disabled]="saving() || lineCount() === 0 || !restaurantId()">
+        @if (saving()) { <mat-spinner diameter="18" /> } @else { {{ editing() ? 'Save changes' : 'Save lunch' }} }
+      </button>
+    </footer>
+  } @else {
+    <div class="loading"><mat-spinner diameter="32" /></div>
+  }
+</div>
