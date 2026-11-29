@@ -1,0 +1,64 @@
+.big { font-size: inherit; font-weight: 700; }
+.strip { margin: 0 0 24px; }
+.strip.secondary { display: none; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
+.col { display: grid; gap: 20px; min-width: 0; }
+
+.owe { grid-template-columns: 32px minmax(0, 1fr) auto 40px; padding-right: 8px; }
+.owe .who { text-decoration: none; color: inherit; }
+.owe .who:hover b { color: var(--ballpoint); text-decoration: underline; text-underline-offset: 3px; }
+.owe .amt { font-size: var(--t-md); }
+.owe.done { --chukta-left: 76px; --chukta-right: 48px; --stamp-right: 120px; }
+.owe.done .who b, .owe.done .amt { color: var(--ink-3); }
+
+.today { list-style: none; margin: 0; padding: 4px 0; }
+.today li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 20px; --chukta-left: 56px; --chukta-right: 16px; }
+.today li + li { border-top: 1px solid var(--rule-soft); }
+.today li.tot { border-top: 1.5px solid var(--ballpoint); }
+.today li.done .t-main b, .today li.done .amt { color: var(--ink-3); }
+.t-main { display: grid; min-width: 0; }
+.t-main b { font-weight: 600; }
+.t-main span { font-size: var(--t-sm); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.recent { list-style: none; margin: 0; padding: 0; }
+.recent li { position: relative; --chukta-left: 20px; --chukta-right: 110px; }
+.recent li + li { border-top: 1px solid var(--rule-soft); }
+.recent a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 20px; color: inherit; text-decoration: none; }
+.recent a:hover { background: var(--paper-2); }
+.recent li.done .r-main b, .recent li.done .amt { color: var(--ink-3); }
+.r-main { display: grid; min-width: 0; }
+.r-main b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r-main span { font-size: var(--t-sm); color: var(--ink-2); }
+.r-fig { display: grid; justify-items: end; }
+
+.setup { margin-bottom: 20px; }
+.steps { list-style: none; margin: 0; padding: 6px 0; }
+.steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 20px; }
+.steps li + li { border-top: 1px solid var(--rule-soft); }
+.steps mat-icon { color: var(--ink-3); }
+.steps li.done mat-icon { color: var(--ok); }
+.steps b { display: block; font-weight: 600; }
+.steps span { font-size: var(--t-sm); color: var(--ink-2); }
+
+@media (max-width: 1100px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  /* One column: ledger first, then today, recent, chart. */
+  .col { display: contents; }
+  .owe-sheet { order: 1; } .today-sheet { order: 2; } .recent-sheet { order: 3; } .chart-sheet { order: 4; }
+}
+@media (max-width: 720px) {
+  .actions { width: 100%; }
+  .actions > * { flex: 1; }
+  .strip.compact { grid-auto-flow: column; grid-template-columns: none; margin-bottom: 16px; }
+  .strip.compact > div { border-top: 0; border-left: 1px solid var(--rule-soft); padding: 10px 8px; }
+  .strip.compact > div:first-child { border-left: 0; padding-left: 0; }
+  .strip.compact .x { display: none; }
+  .strip.compact dd { font-size: 15px; }
+  .strip.secondary { display: grid; margin: 20px 0 0; }
+  .owe .who span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .owe.done { --chukta-left: 56px; --chukta-right: 40px; }
+  /* Narrow rows wrap their context line; the strike and grey carry 'settled' without the stamp. */
+  .owe.done ::ng-deep ll-stamp { display: none; }
+  .steps li { grid-template-columns: 24px minmax(0, 1fr); }
+  .steps li a { grid-column: 2; justify-self: start; }
+}

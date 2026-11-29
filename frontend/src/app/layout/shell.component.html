@@ -1,0 +1,71 @@
+<div class="shell">
+  <aside class="rail" aria-label="Main navigation">
+    <a class="brand" routerLink="/">
+      <img src="favicon.svg" alt="" width="32" height="32">
+      <span>LunchLedger</span>
+    </a>
+
+    <nav>
+      @for (item of nav; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: !!item.exact }" class="nav-link">
+          <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+          @if (badge(item) > 0) { <span class="count" [attr.aria-label]="badge(item) + ' new'">{{ badge(item) }}</span> }
+        </a>
+      }
+    </nav>
+
+    <a mat-flat-button class="record" routerLink="/lunches/new">
+      <mat-icon>add</mat-icon> Record lunch
+    </a>
+
+    @if (auth.user(); as u) {
+      <button class="me" [matMenuTriggerFor]="userMenu" aria-label="Account menu">
+        <ll-avatar [name]="u.fullName" [id]="u.id" [src]="u.avatarUrl" [size]="32" />
+        <span class="me-text"><b>{{ u.fullName }}</b><span>&#64;{{ u.username }}</span></span>
+        <mat-icon aria-hidden="true">unfold_more</mat-icon>
+      </button>
+    }
+  </aside>
+
+  <header class="topbar">
+    <a class="brand" routerLink="/"><img src="favicon.svg" alt="" width="28" height="28"><span>LunchLedger</span></a>
+    @if (auth.user(); as u) {
+      <button class="me-mini" [matMenuTriggerFor]="userMenu" aria-label="Account menu">
+        <ll-avatar [name]="u.fullName" [id]="u.id" [src]="u.avatarUrl" [size]="32" />
+      </button>
+    }
+  </header>
+
+  <main class="content" id="main">
+    <router-outlet />
+  </main>
+
+  <nav class="bottombar" aria-label="Main navigation">
+    <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }"><mat-icon>space_dashboard</mat-icon><span>Home</span></a>
+    <a routerLink="/lunches" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }"><mat-icon>lunch_dining</mat-icon><span>Lunches</span></a>
+    <a routerLink="/lunches/new" class="fab" aria-label="Record lunch"><mat-icon>add</mat-icon></a>
+    <a routerLink="/colleagues" routerLinkActive="on"><mat-icon>group</mat-icon><span>People</span></a>
+    <button [matMenuTriggerFor]="moreMenu"><mat-icon>menu</mat-icon><span>More</span>
+      @if (requests() + tabsOwing() > 0) { <i class="dot" aria-label="New items"></i> }
+    </button>
+  </nav>
+</div>
+
+<mat-menu #userMenu="matMenu" xPosition="after">
+  <a mat-menu-item routerLink="/profile"><mat-icon>person</mat-icon>Profile</a>
+  <button mat-menu-item (click)="theme.toggle()">
+    <mat-icon>{{ theme.dark() ? 'light_mode' : 'dark_mode' }}</mat-icon>{{ theme.dark() ? 'Light theme' : 'Dark theme' }}
+  </button>
+  <button mat-menu-item (click)="auth.logout()"><mat-icon>logout</mat-icon>Sign out</button>
+</mat-menu>
+
+<mat-menu #moreMenu="matMenu" yPosition="above">
+  @for (item of more; track item.path) {
+    <a mat-menu-item [routerLink]="item.path">
+      <mat-icon>{{ item.icon }}</mat-icon>{{ item.label }}
+      @if (badge(item) > 0) { <span class="menu-count">{{ badge(item) }}</span> }
+    </a>
+  }
+  <a mat-menu-item routerLink="/profile"><mat-icon>person</mat-icon>Profile</a>
+</mat-menu>

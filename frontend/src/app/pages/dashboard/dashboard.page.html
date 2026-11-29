@@ -1,0 +1,158 @@
+<div class="page">
+  @if (data(); as d) {
+    <header class="page-head">
+      <div>
+        @if (d.totalOutstanding > 0) {
+          <h1>People owe you <span class="amt big">{{ d.totalOutstanding | rs }}</span></h1>
+          <p class="sub">{{ owingLine() }} · {{ dateLine() }}</p>
+        } @else if (firstRun()) {
+          <h1>Namaste, {{ firstName() }}. Your khata is empty.</h1>
+          <p class="sub">{{ dateLine() }}</p>
+        } @else {
+          <h1>All settled. Nobody owes you a rupee.</h1>
+          <p class="sub">{{ dateLine() }}</p>
+        }
+      </div>
+      <div class="actions">
+        <button mat-stroked-button (click)="recordPayment()" [disabled]="colleagueCount() === 0"><mat-icon>payments</mat-icon>Record payment</button>
+        <a mat-flat-button routerLink="/lunches/new"><mat-icon>add</mat-icon>Record lunch</a>
+      </div>
+    </header>
+
+    <dl class="strip compact">
+      <div><dt>Today</dt><dd>{{ d.todayTotal | rs }}</dd></div>
+      <div><dt>This week</dt><dd>{{ d.weekTotal | rs }}</dd></div>
+      <div><dt>{{ monthLabel(d.monthStart) }}</dt><dd>{{ d.monthTotal | rs }}</dd></div>
+      <div class="x"><dt>Spent, all time</dt><dd>{{ d.totalExpenses | rs }}</dd></div>
+      <div class="x"><dt>Collected, all time</dt><dd>{{ d.totalCollected | rs }}</dd></div>
+      @if (d.totalCredit > 0) { <div class="x"><dt>Overpaid (credit)</dt><dd>{{ d.totalCredit | rs }}</dd></div> }
+    </dl>
+
+    @if (firstRun()) {
+      <section class="sheet setup">
+        <div class="sheet-head"><h2>Three steps to your first lunch</h2></div>
+        <ol class="steps">
+          <li [class.done]="colleagueCount() > 0">
+            <mat-icon>{{ colleagueCount() > 0 ? 'check_circle' : 'group_add' }}</mat-icon>
+            <div><b>Add the people you eat with</b><span>{{ colleagueCount() > 0 ? plural(colleagueCount(), 'colleague') + ' added' : 'Just a name is enough. Tag friends later.' }}</span></div>
+            <a mat-button routerLink="/colleagues">{{ colleagueCount() > 0 ? 'Manage' : 'Add colleagues' }}</a>
+          </li>
+          <li [class.done]="restaurantsCount() > 0">
+            <mat-icon>{{ restaurantsCount() > 0 ? 'check_circle' : 'storefront' }}</mat-icon>
+            <div><b>Save a restaurant and its menu</b><span>{{ restaurantsCount() > 0 ? plural(restaurantsCount(), 'restaurant') + ' saved' : 'Item names and prices, so you only tap at the table.' }}</span></div>
+            <a mat-button routerLink="/restaurants">{{ restaurantsCount() > 0 ? 'Manage' : 'Add restaurant' }}</a>
+          </li>
+          <li>
+            <mat-icon>lunch_dining</mat-icon>
+            <div><b>Record today's lunch</b><span>Tap what each person had. Shares work themselves out.</span></div>
+            <a mat-flat-button routerLink="/lunches/new">Record lunch</a>
+          </li>
+        </ol>
+      </section>
+    }
+
+    <div class="grid">
+      <div class="col">
+        <section class="sheet owe-sheet">
+          <div class="sheet-head">
+            <h2>Who owes you</h2>
+            <a mat-button routerLink="/colleagues">All colleagues</a>
+          </div>
+          @if (d.outstanding.length || settled().length) {
+            <div class="ruled">
+              @for (o of d.outstanding; track o.colleagueId) {
+                <div class="ruled-row owe">
+                  <ll-avatar [name]="o.name" [id]="o.colleagueId" [size]="32" />
+                  <a class="who" [routerLink]="['/colleagues', o.colleagueId]">
+                    <b>{{ o.name }}</b>
+                    <span>{{ plural(o.unpaidCount, 'unpaid lunch', 'unpaid lunches') }} · last lunch {{ o.lastLunchDate | day: 'rel' }}@if (o.linkedUser) { · sees this tab }</span>
+                  </a>
+                  <span class="amt fig">{{ o.balance | rs }}</span>
+                  <button mat-icon-button (click)="recordPayment(o.colleagueId)" [matTooltip]="'Record payment from ' + o.name" [attr.aria-label]="'Record payment from ' + o.name">
+                    <mat-icon>payments</mat-icon>
+                  </button>
+                </div>
+              }
+              @for (c of settled(); track c.id) {
+                <a class="ruled-row owe done" [routerLink]="['/colleagues', c.id]">
+                  <ll-avatar [name]="c.name" [id]="c.id" [size]="32" />
+                  <span class="who">
+                    <b>{{ c.name }}</b>
+                    <span>{{ c.totals.balance < 0 ? 'paid ahead' : 'all paid up' }} · last lunch {{ c.totals.lastLunchDate | day: 'rel' }}</span>
+                  </span>
+                  <span class="amt fig">{{ (c.totals.balance < 0 ? -c.totals.balance : 0) | rs }}</span>
+                  <span></span>
+                  <ll-chukta [animate]="justSettled().includes(c.id)" />
+                </a>
+              }
+            </div>
+          } @else {
+            <ll-empty icon="task_alt" title="Nobody owes you anything" [text]="firstRun() ? 'Balances appear here after your first lunch.' : 'Every lunch is crossed off. Chukta!'" />
+          }
+        </section>
+
+        @if (chart(); as r) {
+          <section class="sheet chart-sheet">
+            <div class="sheet-head"><h2>Last 14 days</h2><a mat-button routerLink="/reports">Reports</a></div>
+            <div class="sheet-body"><ll-bar-chart [buckets]="r.buckets" [height]="180" /></div>
+          </section>
+        }
+      </div>
+
+      <div class="col">
+        @if (today(); as t) {
+          <section class="sheet today-sheet">
+            <div class="sheet-head">
+              <h2>Today · {{ t.restaurantName }}</h2>
+              <a mat-button [routerLink]="['/lunches', t.id]">Open</a>
+            </div>
+            <ul class="today">
+              @for (p of t.participants; track p.colleagueId) {
+                <li [class.done]="p.status === 'PAID'">
+                  <ll-avatar [name]="p.name" [id]="p.colleagueId" [self]="p.self" [size]="24" />
+                  <span class="t-main"><b>{{ p.self ? 'Me' : p.name }}</b><span>{{ items(p) }}</span></span>
+                  <span class="amt">{{ p.amount | rs }}</span>
+                  @if (p.status === 'PAID') { <ll-chukta [showStamp]="false" /> }
+                </li>
+              }
+              <li class="tot"><span></span><span class="t-main"><b>Bill total</b></span><span class="amt">{{ t.total | rs }}</span></li>
+            </ul>
+          </section>
+        }
+
+        <section class="sheet recent-sheet">
+          <div class="sheet-head"><h2>Recent lunches</h2><a mat-button routerLink="/lunches">All lunches</a></div>
+          @if (d.recentLunches.length) {
+            <ul class="recent">
+              @for (l of d.recentLunches; track l.id) {
+                <li [class.done]="l.status === 'SETTLED'">
+                  <a [routerLink]="['/lunches', l.id]">
+                    <span class="r-main"><b>{{ l.restaurantName }}</b><span>{{ l.lunchDate | day: 'rel' }} · {{ plural(l.participantCount, 'person', 'people') }}</span></span>
+                    <span class="r-fig"><span class="amt">{{ l.total | rs }}</span>
+                      @if (l.status !== 'SETTLED') { <ll-status [status]="l.status" /> } @else { <ll-status status="SETTLED" /> }
+                    </span>
+                  </a>
+                  @if (l.status === 'SETTLED') { <ll-chukta [showStamp]="false" /> }
+                </li>
+              }
+            </ul>
+          } @else {
+            <ll-empty icon="lunch_dining" title="No lunches yet" text="Your lunches will be listed here." />
+          }
+        </section>
+      </div>
+    </div>
+
+    <dl class="strip secondary">
+      <div><dt>Spent, all time</dt><dd>{{ d.totalExpenses | rs }}</dd></div>
+      <div><dt>Collected, all time</dt><dd>{{ d.totalCollected | rs }}</dd></div>
+      @if (d.totalCredit > 0) { <div><dt>Overpaid (credit)</dt><dd>{{ d.totalCredit | rs }}</dd></div> }
+    </dl>
+  } @else if (failed()) {
+    <ll-empty icon="cloud_off" title="Couldn't load your dashboard" text="Check your connection and try again.">
+      <button mat-stroked-button (click)="load()">Try again</button>
+    </ll-empty>
+  } @else {
+    <div class="loading"><mat-spinner diameter="36" /></div>
+  }
+</div>

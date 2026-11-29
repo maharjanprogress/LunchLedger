@@ -1,0 +1,8 @@
+h2 { font-size: var(--t-lg); font-weight: 700; line-height: 1.2; }
+.sub { color: var(--ink-2); margin: 6px 0 22px; }
+form { display: grid; gap: 4px; }
+.submit { height: 48px; border-radius: 10px; margin-top: 8px; font-size: 16px; }
+.alt { margin-top: 22px; color: var(--ink-2); text-align: center; }
+.error { display: flex; gap: 8px; align-items: flex-start; background: var(--danger-bg); color: var(--danger); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: var(--t-sm); }
+.error mat-icon { width: 20px; height: 20px; font-size: 20px; flex: none; }
+.hint { font-size: var(--t-sm); color: var(--ink-3); margin-top: 10px; }

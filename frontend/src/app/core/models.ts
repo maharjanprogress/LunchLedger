@@ -1,0 +1,93 @@
+// Mirrors the backend DTOs. Money arrives as JSON numbers with 2 decimals.
+
+export interface UserSummary { id: number; username: string; fullName: string; avatarUrl?: string; }
+
+export interface Me {
+  id: number; username: string; email: string; fullName: string; avatarUrl?: string;
+  roles: string[]; hasPassword: boolean; linkedProviders: string[];
+}
+export interface AuthResponse { token: string; user: Me; }
+
+export type ShareStatus = 'PENDING' | 'PARTIAL' | 'PAID' | 'SELF';
+export type LunchStatus = 'SETTLED' | 'PARTIAL' | 'PENDING';
+export type PaymentMethod = 'CASH' | 'WALLET' | 'BANK_TRANSFER' | 'OTHER';
+export type Period = 'DAILY' | 'WEEKLY' | 'MONTHLY';
+
+export interface Totals {
+  totalOwed: number; totalPaid: number; balance: number; unpaidCount: number; lastLunchDate?: string;
+}
+
+export interface Colleague {
+  id: number; name: string; notes?: string; regular: boolean; self: boolean; archived: boolean;
+  linkedUser?: UserSummary; totals: Totals;
+}
+export interface ColleagueRequest { name: string; notes?: string | null; regular?: boolean; }
+
+export interface LedgerItem { name: string; quantity: number; unitPrice: number; lineTotal: number; }
+export interface LedgerEntry {
+  type: 'LUNCH' | 'PAYMENT'; refId: number; date: string; title: string; note?: string; items: LedgerItem[];
+  charge?: number; covered?: number; status?: ShareStatus; payment?: number; method?: PaymentMethod; balanceAfter: number;
+}
+export interface Ledger { totals: Totals; entries: LedgerEntry[]; }
+export interface ColleagueLedger { colleague: Colleague; ledger: Ledger; }
+
+export interface FoodItem { id: number; name: string; price: number; archived: boolean; }
+export interface RestaurantSummary { id: number; name: string; location?: string; phone?: string; archived: boolean; itemCount: number; }
+export interface RestaurantDetail { id: number; name: string; location?: string; phone?: string; notes?: string; archived: boolean; items: FoodItem[]; }
+export interface RestaurantRequest {
+  name: string; location?: string | null; phone?: string | null; notes?: string | null; archived?: boolean;
+  items?: { name: string; price: number }[];
+}
+export interface FoodItemRequest { name: string; price: number; archived?: boolean; }
+
+export interface LunchSummary {
+  id: number; lunchDate: string; restaurantId: number; restaurantName: string; note?: string;
+  total: number; outstanding: number; itemCount: number; participantCount: number; status: LunchStatus;
+}
+export interface LunchLine { id?: number; foodItemId?: number | null; itemName: string; unitPrice: number; quantity: number; lineTotal: number; }
+export interface Participant {
+  colleagueId: number; name: string; self: boolean; archived: boolean;
+  amount: number; paidAmount: number; status: ShareStatus; items: LunchLine[];
+}
+export interface LunchDetail {
+  id: number; lunchDate: string; restaurantId: number; restaurantName: string; note?: string;
+  total: number; outstanding: number; status: LunchStatus; participants: Participant[];
+}
+export interface LunchLineRequest { colleagueId: number; foodItemId?: number | null; itemName?: string; unitPrice?: number; quantity: number; }
+export interface LunchRequest { restaurantId: number; lunchDate: string; note?: string | null; items: LunchLineRequest[]; }
+
+export interface Payment {
+  id: number; colleagueId: number; colleagueName: string; amount: number; paidOn: string;
+  method: PaymentMethod; note?: string; createdAt: string;
+}
+export interface PaymentRequest { colleagueId: number; amount: number; paidOn?: string; method?: PaymentMethod; note?: string | null; }
+
+export type Relation = 'NONE' | 'FRIENDS' | 'REQUEST_SENT' | 'REQUEST_RECEIVED';
+export interface UserSearchResult { user: UserSummary; relation: Relation; requestId?: number; }
+export interface FriendRequest { id: number; user: UserSummary; createdAt: string; }
+export interface FriendRequests { incoming: FriendRequest[]; outgoing: FriendRequest[]; }
+export interface Friend { user: UserSummary; friendsSince?: string; myColleague?: { id: number; name: string }; tagsMe: boolean; }
+
+export interface TabSummary { tabId: number; owner: UserSummary; listedAs: string; totals: Totals; }
+export interface TabsResponse { totalOwed: number; tabs: TabSummary[]; }
+export interface TabDetail { tab: TabSummary; ledger: Ledger; }
+
+export interface OutstandingColleague {
+  colleagueId: number; name: string; linkedUser?: UserSummary; balance: number; unpaidCount: number; lastLunchDate?: string;
+}
+export interface Dashboard {
+  today: string; weekStart: string; monthStart: string;
+  totalExpenses: number; totalCollected: number; totalOutstanding: number; totalCredit: number;
+  pendingPayments: number; colleaguesOwing: number;
+  todayTotal: number; weekTotal: number; monthTotal: number;
+  outstanding: OutstandingColleague[]; recentLunches: LunchSummary[];
+}
+export interface Bucket { start: string; end: string; label: string; total: number; ownShare: number; lunchCount: number; collected: number; }
+export interface ColleagueSpend { colleagueId: number; name: string; self: boolean; total: number; lunchCount: number; }
+export interface Report {
+  period: Period; from: string; to: string; buckets: Bucket[];
+  totals: { total: number; ownShare: number; collected: number; lunchCount: number };
+  byColleague: ColleagueSpend[];
+}
+
+export interface ApiError { status: number; message: string; fieldErrors?: Record<string, string>; }
