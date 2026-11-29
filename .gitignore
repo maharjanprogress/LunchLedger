@@ -1,0 +1,8 @@
+# Local secrets: commit the .env.example files instead
+.env
+**/.env
+
+.idea/
+*.iml
+.vscode/
+.DS_Store
