@@ -184,8 +184,8 @@ a { color: var(--ballpoint); text-underline-offset: 3px; }
 a.ruled-row, button.ruled-row { cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; width: 100%; text-align: left; font: inherit; }
 a.ruled-row:hover, button.ruled-row:hover { background: var(--paper-2); }
 .ruled-row .who { min-width: 0; padding-left: 12px; }
-.ruled-row .who b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ruled-row .who span { display: block; font-size: var(--t-sm); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ruled-row .who > b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ruled-row .who > span { display: block; font-size: var(--t-sm); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ruled-row .fig { text-align: right; }
 
 /* The figures strip: a ruled line of totals, not a row of cards. */
@@ -196,13 +196,16 @@ a.ruled-row:hover, button.ruled-row:hover { background: var(--paper-2); }
 .strip dd { margin: 0; font-size: var(--t-md); font-weight: 600; color: var(--ballpoint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .empty { padding: 40px 24px; text-align: center; color: var(--ink-2); display: grid; justify-items: center; gap: 8px; }
-.empty .mat-icon { width: 40px; height: 40px; font-size: 40px; color: var(--ink-3); }
-.empty b { color: var(--ink); font-size: var(--t-md); }
+.empty > .mat-icon { width: 40px; height: 40px; font-size: 40px; color: var(--ink-3); }
+.empty > b { color: var(--ink); font-size: var(--t-md); }
 
 .toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
 .toolbar .mat-mdc-form-field { width: auto; min-width: 200px; }
 .month-nav { display: inline-flex; align-items: center; gap: 2px; background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; padding: 2px; }
-.month-nav span { min-width: 150px; text-align: center; font-weight: 600; }
+/* Child combinator on purpose: Material buttons render their ripple, focus ring and touch target as
+   <span>s, and a descendant `span` rule here would stretch them across the month label. Global rules
+   that sit near Material components should target their own elements with `>` or a class. */
+.month-nav > span { min-width: 150px; text-align: center; font-weight: 600; }
 
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
 .form-grid .full { grid-column: 1 / -1; }
@@ -219,5 +222,7 @@ a.ruled-row:hover, button.ruled-row:hover { background: var(--paper-2); }
   .strip > div { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule-soft); }
   .strip > div:nth-child(-n+2) { border-top: 0; }
   .form-grid { grid-template-columns: 1fr; }
-  .toolbar .mat-mdc-form-field { min-width: 0; flex: 1; }
+  /* A filter field gets at least 200px, and drops to its own full-width line when the row can't fit it. */
+  .toolbar .mat-mdc-form-field { min-width: 0; flex: 1 1 200px; }
+  .toolbar .month-nav { flex: 1 1 auto; justify-content: space-between; }
 }

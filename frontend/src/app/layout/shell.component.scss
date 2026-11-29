@@ -44,7 +44,8 @@ nav { display: grid; gap: 2px; }
 .menu-count { margin-left: 8px; color: var(--ballpoint); font-weight: 700; }
 
 @media (max-width: 900px) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
+  /* Top bar keeps its own height; the content row takes the rest, so a short page can't stretch the bar. */
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .rail { display: none; }
   .topbar {
     display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10;

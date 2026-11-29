@@ -38,7 +38,7 @@ export interface PaymentDialogData { colleagueId?: number; payment?: Payment; }
           @if (form.controls.colleagueId.invalid) { <mat-error>Pick who paid</mat-error> }
         </mat-form-field>
 
-        <mat-form-field>
+        <mat-form-field floatLabel="always">
           <mat-label>Amount</mat-label>
           <span matTextPrefix>Rs.&nbsp;</span>
           <input matInput type="number" inputmode="decimal" min="0.01" step="0.01" formControlName="amount" required>
@@ -86,10 +86,12 @@ export interface PaymentDialogData { colleagueId?: number; payment?: Payment; }
     .full { grid-column: 1 / -1; }
     .quick { justify-self: start; margin-bottom: 8px; }
     .method { display: grid; gap: 6px; margin-bottom: 12px; }
+    /* The grid stretches the group to full width, so the four options share it equally. */
+    .method mat-button-toggle { flex: 1; }
     .lab { font-size: var(--t-sm); color: var(--ink-2); }
     .opt-bal { color: var(--ink-3); font-size: var(--t-sm); }
     .err { color: var(--danger); font-size: var(--t-sm); }
-    @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } mat-button-toggle-group { width: 100%; } }
+    @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
   `,
 })
 export class PaymentDialog {

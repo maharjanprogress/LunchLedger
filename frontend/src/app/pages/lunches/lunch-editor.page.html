@@ -32,9 +32,9 @@
         </div>
         <div class="chips" role="group" aria-label="Participants">
           @for (p of pickable(); track p.id) {
-            <button type="button" class="pchip" [class.on]="isIn(p.id)" [attr.aria-pressed]="isIn(p.id)" (click)="toggle(p.id)">
+            <button type="button" class="pchip" [class.on]="isIn(p.id)" [attr.aria-pressed]="isIn(p.id)" [attr.title]="p.name" (click)="toggle(p.id)">
               <ll-avatar [name]="p.name" [id]="p.id" [self]="p.self" [size]="24" />
-              <span>{{ p.name }}</span>
+              <span class="pchip-name">{{ p.name }}</span>
               <mat-icon aria-hidden="true">{{ isIn(p.id) ? 'check' : 'add' }}</mat-icon>
             </button>
           }
