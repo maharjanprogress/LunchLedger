@@ -1,10 +1,28 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/guards';
+import { authGuard, guestGuard, signedOutMatch } from './core/guards';
+import { RouteSeo } from './core/seo';
 import { ShellComponent } from './layout/shell.component';
 
+// Public pages carry `data.seo` and are pre-rendered (prerender-routes.txt). Everything else is noindex.
+const seo = (description: string): { seo: RouteSeo } => ({ seo: { description } });
+
 export const routes: Routes = [
-  { path: 'login', canActivate: [guestGuard], title: 'Sign in · LunchLedger', loadComponent: () => import('./pages/auth/login.page').then((m) => m.LoginPage) },
-  { path: 'register', canActivate: [guestGuard], title: 'Create account · LunchLedger', loadComponent: () => import('./pages/auth/register.page').then((m) => m.RegisterPage) },
+  {
+    path: '', pathMatch: 'full', canMatch: [signedOutMatch],
+    title: 'LunchLedger · Split lunch bills with coworkers, item by item',
+    data: seo('Split shared lunches by who ate what. Tap each coworker\'s items, and LunchLedger works out every share, tracks repayments and shows who still owes you.'),
+    loadComponent: () => import('./pages/landing/landing.page').then((m) => m.LandingPage),
+  },
+  {
+    path: 'login', canActivate: [guestGuard], title: 'Sign in · LunchLedger',
+    data: seo('Sign in to LunchLedger to record today\'s lunch, mark repayments and see who still owes you.'),
+    loadComponent: () => import('./pages/auth/login.page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'register', canActivate: [guestGuard], title: 'Create account · LunchLedger',
+    data: seo('Create a LunchLedger account to split office lunches by who ate what, track repayments and see at a glance who still owes you.'),
+    loadComponent: () => import('./pages/auth/register.page').then((m) => m.RegisterPage),
+  },
   { path: 'auth/callback', title: 'Signing in · LunchLedger', loadComponent: () => import('./pages/auth/oauth-callback.page').then((m) => m.OAuthCallbackPage) },
   {
     path: '',

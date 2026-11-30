@@ -232,7 +232,7 @@ The density is set by a working ledger, not a marketing dashboard. Summary total
 The system explicitly rejects the category default: a white fintech dashboard of same-size metric cards with a single green accent. Controls are standard Angular Material 18 (Material 3), themed with the ballpoint palette and Mukta. The table-side lunch editor is the exception. It uses bespoke chips, menu tiles and plain inputs so a whole lunch can be recorded quickly on a phone.
 
 **Key Characteristics:**
-- Red bookcloth shell (rail, top bar, FAB, auth cover) around cool ruled-paper sheets.
+- Red bookcloth shell (rail, top bar, FAB, auth cover, the landing page's front and back covers) around cool ruled-paper sheets.
 - Every money figure in blue ballpoint, semibold, tabular, two decimals, never wrapped.
 - Ruled ledger lists with a 1.5px pale red margin rule and soft row hairlines.
 - The chukta strike: a ballpoint diagonal across every settled row, in grey ink, with a CHUKTA stamp wherever the row has room. It is drawn once, when a payment settles the row.
@@ -250,7 +250,7 @@ The palette is an account book: bookcloth red on the outside, cool white paper, 
 - **Ballpoint Wash** (#E9EDFA): The selected state of a person chip, and the background of the "part paid" status.
 
 ### Secondary
-- **Bookcloth Red** (#9E1B32): The binding. Used for the desktop rail, the phone top bar, the phone FAB, the sign-in cover, the `theme-color` meta, and the active bottom-nav item. Pages and sheets never use it.
+- **Bookcloth Red** (#9E1B32): The binding. Used for the desktop rail, the phone top bar, the phone FAB, the sign-in cover, the landing page's front and back covers, the `theme-color` meta, and the active bottom-nav item. Pages and sheets never use it.
 - **Deep Bookcloth** (#84142A): The darker turn of the cloth.
 - **Cloth Ink** (#FFFFFF) and **Faded Cloth Ink** (#F6D3D9): Text on the cloth. Full white for the brand, active items and counts. The faded pink for idle nav labels, the username and the auth lede. In light mode the active rail item is a white chip with cloth-red text.
 
@@ -282,7 +282,7 @@ Ten hues, assigned by `id % 10`: Rust (#B4461B), Teal (#0E6F86), Violet (#6B3FB8
 ### Named Rules
 **The Ballpoint Rule.** Every money figure is written in ballpoint: blue, weight 600, tabular figures, `white-space: nowrap`, "Rs." with two decimals. Blue is never used decoratively. If something is blue, it is a figure, a link, focus, or the primary action.
 
-**The Bookcloth Rule.** Cloth red belongs to the binding only: rail, top bar, FAB, bottom-nav active mark, auth cover. A sheet, row or figure inside the paper never turns red.
+**The Bookcloth Rule.** Cloth red belongs to the binding only: rail, top bar, FAB, bottom-nav active mark, auth cover, landing covers. A sheet, row or figure inside the paper never turns red.
 
 **The Said-Once Rule.** A status appears once per row, as a coloured icon plus a word (`ll-status`). Green, amber and danger red are never used as fills, borders or accents for anything other than state. Settled is said by the chukta strike itself. A paid ledger row drops its status word because the stamp says it. On dense list rows (dashboard Today, Recent lunches, the lunches list) and on narrow settled dashboard rows, the strike and grey ink carry "settled" without a stamp, and screen readers still hear "Settled". The strike is never used to mean anything else.
 
@@ -295,7 +295,7 @@ Ten hues, assigned by `id % 10`: Rust (#B4461B), Teal (#0E6F86), Violet (#6B3FB8
 **Character:** Mukta is a Devanagari-rooted humanist sans. It feels at home with Nepali names and "Namaste", stays plain enough for exact figures, and has the tabular numerals the ledger depends on. A single family at a few sizes keeps the book quiet, so the figures stand out.
 
 ### Hierarchy
-- **Display** (700, 40px, 1.1, −0.02em): The sign-in cover headline only, max 14ch. Steps down to 28px under 900px.
+- **Display** (700, 40px, 1.1, −0.02em): Cover headlines only (sign-in cover and landing front cover), max 14ch. Steps down to 28px under 900px.
 - **Headline** (700, 26px, 1.2, −0.01em): Page titles and the dashboard's sentence heading ("People owe you Rs. 4,250.50"), auth form titles, and the save-bar total.
 - **Title** (600, 16px, 1.5): Sheet headings, names in rows, entry titles, buttons.
 - **Body** (400, 16px, 1.5): Running text and inputs.
@@ -305,7 +305,7 @@ Ten hues, assigned by `id % 10`: Rust (#B4461B), Teal (#0E6F86), Violet (#6B3FB8
 - **Stamp** (700, 11px, 0.08em, uppercase): The CHUKTA stamp, and nothing else.
 
 ### Named Rules
-**The Three Sizes Rule.** App pages use 14, 16 and 26px (`--t-sm`, `--t-md`, `--t-lg`). Use weight and ink colour for any further hierarchy. The 12px micro size is only for annotating data or chrome. The 40px display size exists only on the auth cover.
+**The Three Sizes Rule.** App pages use 14, 16 and 26px (`--t-sm`, `--t-md`, `--t-lg`). Use weight and ink colour for any further hierarchy. The 12px micro size is only for annotating data or chrome. The 40px display size exists only on the covers (sign-in and landing).
 
 **The Tabular Column Rule.** Every figure uses tabular numerals and is right-aligned in its own column, so paisa line up down the page. Dates use tabular numerals too.
 
@@ -336,7 +336,7 @@ The system is flat paper. Depth comes from the change in tone between Desk Groun
 - **Lift** (`box-shadow: 0 1px 2px rgba(20, 28, 48, .06), 0 4px 14px rgba(20, 28, 48, .06)`; dark: `0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25)`): The `--shadow` token. Used for chart tooltips and the active person card in the lunch editor.
 - **Save Bar** (`box-shadow: 0 -6px 18px rgba(20, 28, 48, .06)`): The fixed bottom save bar in the lunch editor, casting upward.
 - **Cloth FAB** (`box-shadow: 0 4px 12px rgba(158, 27, 50, .35)`): The phone "Record lunch" button, tinted with cloth.
-- **Cover Sample** (`box-shadow: 0 10px 30px rgba(40, 0, 10, .25)`): The example khata page lying on the auth cover.
+- **Cover Sample** (`box-shadow: 0 10px 30px rgba(40, 0, 10, .25)`): The example khata page lying on the auth cover and the landing cover.
 
 ### Named Rules
 **The Flat Paper Rule.** Surfaces are flat at rest. A shadow means "floating" (tooltip, save bar, FAB, the sample page on the cover) or "active" (the person card being edited). Cards never get a resting shadow.
@@ -384,7 +384,7 @@ A colleague's khata page (`ll-ledger`): an ordered list of lunches and payments,
 The settled mark (`ll-chukta`), placed inside any positioned row. An SVG ballpoint stroke (1.6px, round caps, ballpoint at 55% opacity, non-scaling) runs across the row. It is inset by `--chukta-left` / `--chukta-right`, which each row sets to clear its avatar, date or action columns. When `showStamp` is on, the stroke is joined by the shared CHUKTA stamp (`ll-stamp`), placed `--stamp-right` from the row's end. The stamp is 11px / 700 uppercase with 0.08em tracking, a 1.5px Settled Green border and text, a Paper fill, a 4px radius and a −5° tilt. When a payment settles a row, the stroke draws once (700ms on `cubic-bezier(.16, 1, .3, 1)`, 150ms delay) and the stamp pops in from 1.4× scale (350ms, 750ms delay). Text and figures in a settled (`.done`) row fade to Ink Third. Screen readers get "Settled".
 
 Where it appears:
-- **With the stamp:** the colleague ledger, settled colleagues on the dashboard's "Who owes you" (the stamp is hidden under 720px, where the context line wraps), and the example page on the auth cover.
+- **With the stamp:** the colleague ledger, settled colleagues on the dashboard's "Who owes you" (the stamp is hidden under 720px, where the context line wraps), and the example page on the auth and landing covers (`ll-sample-page`; its stamp drops out when the page is under 400px wide, leaving the strike).
 - **Stroke only:** dashboard Today, Recent lunches and the lunches list, where Recent keeps its "Settled" status word. Lunch detail also strikes each paid person without the overlay stamp, and instead places a static `ll-stamp` in the status column.
 
 ### Status
@@ -396,6 +396,9 @@ A circle (32px in rows, 24–36px in chips and lists, 56px on detail heads) fill
 ### Bar Chart
 Stacked bars: colleagues' share at the bottom and my share (turmeric) on top, with a 2px paper gap between them and a 4px rounded top on the data end. The y-axis has three ticks (0, half, max) on Soft Rule gridlines over a Rule baseline. Ticks and x labels are 12px tabular Ink Second, and the legend uses 10px swatches with a 3px radius. Each bar is a focusable hit target. Its tooltip is a Paper card with the Lift shadow, a 10px radius and tabular figures. Hover brightens the bar by 8%.
 
+### Landing Page
+The public front page for signed-out visitors at `/`, built as a closed book. The **front cover** is cloth: the brand and a "Sign in" text link with a "Create account" button on top, then the Display headline, an 18px Faded Cloth Ink lede, a 48px cover button ("Start your lunch ledger") beside an "I already have an account" link, and the example khata page on the right (below the pitch under 900px). The **inside** is the desk ground with a centred 920px column of three sections, each a Headline, an Ink Second sub-line and a sheet: "How it works" is a ruled sheet whose gutter holds 32px numbered circles (1px Rule ring, Ink Second numeral); the features are a two-column sheet (260px Title-weight term, Ink Second description; one column under 720px); the FAQ is a sheet of question-and-answer rows. The **back cover** is cloth again: a closing Headline with a cover button, then a hairline and a 14px footer line with Sign in and Create account links. Cover buttons use the rail-active pair (white with cloth label; pale rose with deep cloth in dark mode), a 10px radius, and a 4px white glow on hover. The page uses no icon font, so its indexed text is exactly its copy.
+
 ### Empty State
 Centred, 40px × 24px padding: a 40px Ink Third outlined icon, a Title-weight line in Ink, and one friendly Ink Second sentence ("Every lunch is crossed off. Chukta!"), with an optional action.
 
@@ -406,7 +409,7 @@ Centred, 40px × 24px padding: a 40px Ink Third outlined icon, a Title-weight li
 - **Do** put summary totals in one ruled strip (`<dl>` between two Rule hairlines, soft vertical dividers), and lists on ruled sheets with the Margin Red rule at 64px (56px on phones).
 - **Do** cross off every settled row with `ll-chukta` and grey its text to Ink Third. Show the stamp where the row has room, and only the stroke on dense lists. Animate it only at the moment a payment settles it; on later visits it is static.
 - **Do** say each status once, as a coloured icon plus a word. Drop the word when the CHUKTA stamp already says it.
-- **Do** keep cloth red on the binding (rail, top bar, FAB, bottom-nav active mark, auth cover) and paper inside it.
+- **Do** keep cloth red on the binding (rail, top bar, FAB, bottom-nav active mark, auth cover, landing covers) and paper inside it.
 - **Do** keep text to 14 / 16 / 26px and build hierarchy with weight (400 / 500 / 600 / 700) and the three inks.
 - **Do** give each colleague their identity hue on their avatar and keep it the same everywhere they appear. "Me" is always ballpoint.
 - **Do** define every new colour as a token on `:root` with a matching value under `html.dark`, and honour `prefers-reduced-motion` (all animations collapse to 0.01ms).

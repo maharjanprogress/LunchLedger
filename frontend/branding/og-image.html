@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: Mukta; font-weight: 400; src: url('../public/fonts/mukta-400-latin.woff2'); }
+@font-face { font-family: Mukta; font-weight: 500; src: url('../public/fonts/mukta-500-latin.woff2'); }
+@font-face { font-family: Mukta; font-weight: 600; src: url('../public/fonts/mukta-600-latin.woff2'); }
+@font-face { font-family: Mukta; font-weight: 700; src: url('../public/fonts/mukta-700-latin.woff2'); }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1200px; height: 630px; background: #9E1B32; color: #fff; font-family: Mukta, sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+.wrap { display: grid; grid-template-columns: 500px 1fr; gap: 48px; align-items: center; height: 100%; padding: 0 56px 0 64px; }
+.brand { display: flex; align-items: center; gap: 16px; font-weight: 700; font-size: 34px; }
+.brand svg { border-radius: 12px; box-shadow: 0 0 0 2px rgba(255,255,255,.5); }
+h1 { font-size: 60px; line-height: 1.06; letter-spacing: -0.02em; font-weight: 700; margin-top: 44px; }
+p { color: #F6D3D9; font-size: 27px; line-height: 1.35; margin-top: 22px; }
+.url { color: #F6D3D9; font-size: 22px; font-weight: 500; margin-top: 40px; opacity: .9; }
+figure { background: #fff; color: #1B2233; border-radius: 16px; padding: 10px 0; position: relative; box-shadow: 0 14px 40px rgba(40,0,10,.3); font-size: 22px; }
+figure::before { content: ''; position: absolute; top: 0; bottom: 0; left: 74px; width: 2px; background: #EBB3BC; }
+figcaption { font-size: 16px; color: #65708A; padding: 6px 22px 8px 94px; }
+.sr { position: relative; display: grid; grid-template-columns: 50px 1fr auto; gap: 22px; padding: 13px 22px; border-top: 1px solid #ECEEF3; align-items: center; }
+.d { color: #65708A; font-size: 18px; }
+.a { font-variant-numeric: tabular-nums; color: #1D3C8F; font-weight: 600; white-space: nowrap; }
+.sr.first .a, .sr.first .n { color: #8A93A6; }
+.sr.pay .a { color: #1E7A4C; }
+.sr.tot { border-top: 2px solid #1D3C8F; font-weight: 600; }
+.strike { position: absolute; left: 92px; top: calc(50% - 8px); width: calc(100% - 106px); height: 16px; overflow: visible; }
+.strike path { fill: none; stroke: #1D3C8F; stroke-width: 2px; stroke-linecap: round; opacity: .55; }
+.stamp { position: absolute; right: 142px; top: calc(50% - 13px); transform: rotate(-5deg); border: 2px solid #1E7A4C; color: #1E7A4C; background: #fff; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 0 8px; border-radius: 5px; line-height: 23px; }
+</style></head><body><div class="wrap">
+<div>
+  <div class="brand"><svg width="52" height="52" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#9E1B32"/><rect x="8" y="7" width="16" height="18" rx="2" fill="#fff"/><path d="M12 7v18" stroke="#E8A6B0" stroke-width="1.5"/><path d="M14.5 13h7M14.5 17h7M14.5 21h5" stroke="#1D3C8F" stroke-width="1.6" stroke-linecap="round"/></svg>LunchLedger</div>
+  <h1>Split office lunches by who ate what.</h1>
+  <p>Shares, repayments and who still owes you, kept in one ledger.</p>
+  <div class="url">lunch.progress.com.np</div>
+</div>
+<figure>
+  <figcaption>Example page</figcaption>
+  <div class="sr first"><span class="d">Thu</span><span class="n">Ram · Momo ×2, Coke</span><span class="a">Rs. 420.00</span>
+    <svg class="strike" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0.5 7.2 C 30 6.2, 62 4.4, 99.5 2.6" vector-effect="non-scaling-stroke"/></svg><span class="stamp">Chukta</span></div>
+  <div class="sr"><span class="d">Fri</span><span class="n">Ram · Thukpa</span><span class="a">Rs. 220.50</span></div>
+  <div class="sr pay"><span class="d">Sat</span><span class="n">Ram paid by eSewa</span><span class="a">− Rs. 500.00</span></div>
+  <div class="sr tot"><span class="d"></span><span class="n">Ram owes you</span><span class="a">Rs. 140.50</span></div>
+</figure>
+</div></body></html>

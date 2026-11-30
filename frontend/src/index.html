@@ -2,18 +2,59 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>LunchLedger</title>
+  <title>LunchLedger · Split lunch bills with coworkers, item by item</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Track shared lunches: who ate what, who owes what.">
+  <!-- Defaults; each route sets its own title, description, robots, canonical and og:url (core/seo.ts). -->
+  <meta name="description" content="Split shared lunches by who ate what. Tap each coworker's items, and LunchLedger works out every share, tracks repayments and shows who still owes you.">
   <meta name="theme-color" content="#9E1B32">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <!-- Link previews (WhatsApp, Viber, Messenger, Slack, X). og:image must be an absolute URL. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LunchLedger">
+  <meta property="og:title" content="LunchLedger · Split lunch bills with coworkers, item by item">
+  <meta property="og:description" content="Split shared lunches by who ate what. Tap each coworker's items, and LunchLedger works out every share, tracks repayments and shows who still owes you.">
+  <meta property="og:url" content="https://lunch.progress.com.np/">
+  <meta property="og:image" content="https://lunch.progress.com.np/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="LunchLedger: an example ledger page showing a coworker's lunches, a repayment and what they still owe.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "WebSite", "name": "LunchLedger", "url": "https://lunch.progress.com.np/" },
+        {
+          "@type": "WebApplication",
+          "name": "LunchLedger",
+          "url": "https://lunch.progress.com.np/",
+          "description": "Split shared lunches by who ate what. Tap each coworker's items, and LunchLedger works out every share, tracks repayments and shows who still owes you.",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Any",
+          "browserRequirements": "Requires JavaScript and a modern web browser."
+        }
+      ]
+    }
+  </script>
+
   <link rel="preload" href="/fonts/mukta-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/mukta-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- The build inlines the Google Fonts stylesheet below; only the icon font file comes from gstatic. -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block">
+  <style>
+    /* Signed-in visitors skip the public pages: hide their pre-rendered copy (marked data-ssg) while the app starts. */
+    html.ll-boot [data-ssg] { display: none; }
+  </style>
   <script>
     // Apply the saved theme before first paint to avoid a flash.
     try { if (localStorage.getItem('ll.theme') === 'dark' || (!localStorage.getItem('ll.theme') && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch (e) {}
+    try { if (localStorage.getItem('ll.token')) document.documentElement.classList.add('ll-boot'); } catch (e) {}
   </script>
 </head>
 <body>

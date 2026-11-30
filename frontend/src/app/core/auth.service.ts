@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, firstValueFrom, map, tap } from 'rxjs';
 import { AuthResponse, Me } from './models';
@@ -10,12 +11,14 @@ const TOKEN_KEY = 'll.token';
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
+  /** False while pre-rendering at build time, where there is no localStorage and nobody is signed in. */
+  private browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   readonly user = signal<Me | null>(null);
   readonly signedIn = computed(() => this.user() !== null);
 
   get token(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
+    return this.browser ? localStorage.getItem(TOKEN_KEY) : null;
   }
 
   /** Called once at startup: restore the session if the stored token still works. */

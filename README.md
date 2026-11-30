@@ -60,6 +60,17 @@ npm start                     # http://localhost:4200, proxies /api to BACKEND_U
 
 Tests: `cd backend && ./mvnw test` covers FIFO payment allocation, lunch status rules, and Sunday-start week bucketing.
 
+## Public pages and SEO
+
+Signed-out visitors get a landing page at `/`. Signed-in users still get the dashboard there.
+
+- **Pre-rendered:** `/`, `/login` and `/register` (listed in `frontend/prerender-routes.txt`) are rendered to HTML by `ng build`, so search engines and link previews see real content without running JavaScript. The browser then hydrates that HTML. Every other route is client-only.
+- **Output:** the build writes `index.html` (the landing page), `login/index.html` and `register/index.html`, plus the plain app shell `index.csr.html`. `frontend/nginx.conf.template` serves a pre-rendered file when there is one and falls back to the shell.
+- **Tags:** each public route sets its title and `data.seo` description in `app.routes.ts`. `core/seo.ts` turns these into the description, canonical, robots and Open Graph tags. Routes without `data.seo` are marked `noindex`.
+- **Build-time code:** components on the public pages also run in Node during the build, where `localStorage`, `window` and the API don't exist. Guard browser-only code with `isPlatformBrowser`, as `AuthService` and `OAuthButtonsComponent` do.
+- **The site address** is written in `core/seo.ts` (`SITE_URL`), `src/index.html` (Open Graph and structured data), `public/robots.txt`, `public/sitemap.xml` and the preview card. If the domain changes, update all of them and re-render the card (`frontend/branding/README.md`).
+- **Search consoles:** submit `https://lunch.progress.com.np/sitemap.xml` in Google Search Console and Bing Webmaster Tools, which need the site owner to verify the domain.
+
 ## Production & CI/CD
 
 Live at **https://lunch.progress.com.np**. DNS for `progress.com.np` is at Netlify (DNS only, no proxy), so the host nginx terminates TLS itself with a Let's Encrypt certificate and forwards to the app. The old address, `lunch.progressproject.dpdns.org` (Cloudflare-proxied), permanently redirects there.

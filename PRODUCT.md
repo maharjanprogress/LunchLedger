@@ -29,6 +29,7 @@ Built around the restaurant visit, not a generic split-the-bill: the user keeps 
 - Restaurants and menu items are private per user. Lunch lines snapshot name and price; custom one-off items and quantities are supported.
 - Payments apply FIFO against a colleague's overall balance; overpayment becomes credit.
 - Friends: search by username/email, request/accept, link a friend to one colleague entry (one-to-one), unfriending unlinks but keeps history.
+- Public landing page at `/` for signed-out visitors (what it is, how it works, features, FAQ). It, sign-in and sign-up are pre-rendered for search engines and link previews; everything behind sign-in is `noindex`.
 - Dashboard: total expenses, total outstanding, pending payment count, today/week/month totals, colleagues with balances. Reports: daily, weekly, monthly summaries with per-person breakdown.
 - Stack: Angular 18 + Angular Material 18 frontend; Spring Boot 3.5 + Postgres backend.
 

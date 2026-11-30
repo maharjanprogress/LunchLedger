@@ -1,0 +1,8 @@
+# Only the landing, sign-in and sign-up pages are public; everything else needs an account.
+User-agent: *
+Disallow: /api/
+Disallow: /oauth2/
+Disallow: /login/oauth2/
+Disallow: /auth/
+
+Sitemap: https://lunch.progress.com.np/sitemap.xml

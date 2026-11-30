@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, PLATFORM_ID, inject, signal } from '@angular/core';
 import { AuthService } from '../../core/auth.service';
 
 /** Google/GitHub buttons; only providers with keys configured on the server are shown. */
@@ -40,6 +41,7 @@ import { AuthService } from '../../core/auth.service';
 export class OAuthButtonsComponent {
   protected readonly providers = signal<string[]>([]);
   constructor() {
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return; // not while pre-rendering; the API isn't there
     inject(AuthService).providers().subscribe({ next: (p) => this.providers.set(p), error: () => {} });
   }
 }
