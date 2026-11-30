@@ -62,11 +62,12 @@ Tests: `cd backend && ./mvnw test` covers FIFO payment allocation, lunch status 
 
 ## Production & CI/CD
 
-Live at **https://lunch.progressproject.dpdns.org**. Cloudflare-proxied; the host nginx forwards the domain to the app.
+Live at **https://lunch.progress.com.np**. DNS for `progress.com.np` is at Netlify (DNS only, no proxy), so the host nginx terminates TLS itself with a Let's Encrypt certificate and forwards to the app. The old address, `lunch.progressproject.dpdns.org` (Cloudflare-proxied), permanently redirects there.
 
 - **Pull requests** run `.github/workflows/ci.yml` on GitHub-hosted runners: backend tests and the frontend production build.
 - **Pushes to `main`** run `.github/workflows/deploy.yml`. It runs the same CI checks first, then deploys on the self-hosted runner `lunch` on the server with `Infra/docker-compose.prod.yml`. Only the frontend is published, on `127.0.0.1:4200`; Postgres and the backend stay internal. The deploy can also be started by hand from the Actions tab (*Run workflow*).
 - **Production settings** live only on the server in `/home/deploy/lunchledger/.env` (mode 600). The template is `Infra/.env.prod.example`. Edit that file to add OAuth keys, then re-run the deploy, or run `docker compose -f Infra/docker-compose.prod.yml --env-file ~/lunchledger/.env up -d` from a checkout.
+- **TLS:** certbot renews the certificate automatically (`certbot.timer`, webroot `/var/www/letsencrypt`) and reloads nginx afterwards. Check it with `sudo certbot certificates`. The renewal settings are in `/etc/letsencrypt/renewal/lunch.progress.com.np.conf`.
 - **Server pieces:** the nginx site is `/etc/nginx/sites-available/lunchledger.conf`, and the runner service is `actions.runner.maharjanprogress-LunchLedger.lunch` (`sudo ./svc.sh status` in `~/actions-runner-lunch`).
 
 ## Google / GitHub sign-in
@@ -78,7 +79,7 @@ OAuth buttons appear only once a provider's keys are set. Leave a pair blank to 
    - GitHub: Settings → Developer settings → OAuth Apps.
 2. Register the redirect URI. It is on the **frontend** origin, because the frontend proxies to the backend:
    - Local: `http://localhost:4200/login/oauth2/code/google` and `http://localhost:4200/login/oauth2/code/github`
-   - Production: `https://lunch.progressproject.dpdns.org/login/oauth2/code/google` and `https://lunch.progressproject.dpdns.org/login/oauth2/code/github`
+   - Production: `https://lunch.progress.com.np/login/oauth2/code/google` and `https://lunch.progress.com.np/login/oauth2/code/github`
 3. Put the keys in `Infra/.env` (Docker), `backend/.env` (local) or `/home/deploy/lunchledger/.env` on the server (production): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`. Then restart the backend.
 
 If an OAuth email matches an existing account, the provider is linked to that account. Otherwise a new client account is created with a generated username, which the user can change under Profile.

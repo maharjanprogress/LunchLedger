@@ -19,12 +19,12 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   deploy:
-    name: Deploy to lunch.progressproject.dpdns.org
+    name: Deploy to lunch.progress.com.np
     needs: checks
     runs-on: [self-hosted, Linux, X64]
     environment:
       name: production
-      url: https://lunch.progressproject.dpdns.org
+      url: https://lunch.progress.com.np
     env:
       ENV_FILE: /home/deploy/lunchledger/.env
       COMPOSE_FILE: Infra/docker-compose.prod.yml
