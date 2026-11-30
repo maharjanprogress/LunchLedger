@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -17,9 +18,11 @@ import { DayPipe, RsPipe } from '../../shared/pipes';
 import { StatusComponent } from '../../shared/status.component';
 import { StampComponent } from '../../shared/stamp.component';
 
+interface BillLine { key: string; name: string; fromMenu: boolean; unitPrice: number; quantity: number; amount: number; }
+
 @Component({
   standalone: true,
-  imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule, AvatarComponent, ChuktaComponent, EmptyComponent, StatusComponent, StampComponent, RsPipe, DayPipe],
+  imports: [RouterLink, MatButtonModule, MatButtonToggleModule, MatIconModule, MatProgressSpinnerModule, AvatarComponent, ChuktaComponent, EmptyComponent, StatusComponent, StampComponent, RsPipe, DayPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -42,6 +45,34 @@ import { StampComponent } from '../../shared/stamp.component';
           <div><dt>Status</dt><dd><ll-status [status]="l.status" /></dd></div>
         </dl>
 
+        <mat-button-toggle-group class="view" [value]="view()" (change)="view.set($event.value)" aria-label="Show this lunch">
+          <mat-button-toggle value="person">By person</mat-button-toggle>
+          <mat-button-toggle value="bill">Bill</mat-button-toggle>
+        </mat-button-toggle-group>
+
+        @if (view() === 'bill') {
+        <section class="sheet ruled bill">
+          <table>
+            <caption class="sr-only">Bill for {{ l.restaurantName }}, {{ l.lunchDate | day: 'long' }}</caption>
+            <thead>
+              <tr><th class="q" scope="col">Qty</th><th class="it" scope="col">Item</th><th class="rate" scope="col">Rate</th><th class="sum" scope="col">Amount</th></tr>
+            </thead>
+            <tbody>
+              @for (b of bill(); track b.key) {
+                <tr>
+                  <td class="q num">{{ b.quantity }}</td>
+                  <td class="it">{{ b.name }}<span class="each num">{{ b.unitPrice | rs }} each</span></td>
+                  <td class="rate num">{{ b.unitPrice | rs }}</td>
+                  <td class="sum amt">{{ b.amount | rs }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr><td class="q num">{{ billQuantity() }}</td><th class="it" scope="row">Total</th><td class="rate"></td><td class="sum amt">{{ l.total | rs }}</td></tr>
+            </tfoot>
+          </table>
+        </section>
+        } @else {
         <section class="sheet ruled">
           @for (p of l.participants; track p.colleagueId) {
             <div class="person" [class.done]="p.status === 'PAID'">
@@ -71,6 +102,7 @@ import { StampComponent } from '../../shared/stamp.component';
           }
         </section>
         <p class="hint">Payments settle each person's oldest lunches first, so a lunch is crossed off once their payments reach it.</p>
+        }
       } @else if (missing()) {
         <ll-empty icon="search_off" title="That lunch isn't in your khata" text="It may have been deleted." />
       } @else {
@@ -81,6 +113,7 @@ import { StampComponent } from '../../shared/stamp.component';
   styles: `
     .back { margin: -8px 0 8px -12px; }
     .strip { margin: 0 0 20px; }
+    .view { margin-bottom: 12px; }
     .strip dd ll-status { font-size: var(--t-md); }
     .person { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 28px; padding: 14px 20px 14px 16px; border-bottom: 1px solid var(--rule-soft); --chukta-left: 76px; --chukta-right: 0px; }
     .person .st { position: relative; z-index: 1; }
@@ -98,10 +131,29 @@ import { StampComponent } from '../../shared/stamp.component';
     .person.done .nm, .person.done .share, .person.done .lines { color: var(--ink-3); }
     .st ll-stamp { margin-top: 4px; }
     .hint { color: var(--ink-3); font-size: var(--t-sm); margin-top: 12px; }
+    /* Bill view: the quantity sits in the margin gutter, where the avatar goes in the person view. */
+    .bill table { width: 100%; border-collapse: collapse; }
+    .bill th, .bill td { padding: 12px 0; text-align: left; vertical-align: baseline; }
+    .bill thead th { font-size: var(--t-sm); font-weight: 400; color: var(--ink-2); padding-top: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+    .bill tbody tr + tr { border-top: 1px solid var(--rule-soft); }
+    .bill tfoot tr { border-top: 1px solid var(--rule); }
+    .bill .q { box-sizing: content-box; width: 32px; padding-left: 16px; text-align: center; }
+    .bill .it { padding-left: 28px; padding-right: 16px; overflow-wrap: anywhere; }
+    .bill .rate, .bill .sum { width: 1%; padding-left: 24px; text-align: right; white-space: nowrap; }
+    .bill .rate { color: var(--ink-2); }
+    .bill .sum { padding-right: 20px; }
+    .bill .each { display: none; }
+    .bill tfoot th, .bill tfoot .q { font-weight: 600; color: var(--ink); }
+    .bill tfoot .sum { font-size: var(--t-md); }
     @media (max-width: 720px) {
       .person { gap: 16px; padding: 12px 14px 12px 12px; --chukta-left: 56px; }
       .lines li { grid-template-columns: minmax(0, 1fr) auto; }
       .lines li span:nth-child(2) { display: none; }
+      .bill .q { padding-left: 12px; }
+      .bill .it { padding-left: 16px; padding-right: 12px; }
+      .bill .rate { display: none; }
+      .bill .each { display: block; font-size: var(--t-sm); color: var(--ink-2); }
+      .bill .sum { padding-right: 14px; }
     }
   `,
 })
@@ -116,6 +168,30 @@ export class LunchDetailPage {
   readonly id = input.required<string>();
   protected lunch = signal<LunchDetail | null>(null);
   protected missing = signal(false);
+  protected view = signal<'person' | 'bill'>('person');
+
+  /** Everyone's lines merged the way the restaurant rings them up: same item at the same price is one line. */
+  protected bill = computed<BillLine[]>(() => {
+    const lines = new Map<string, BillLine>();
+    for (const p of this.lunch()?.participants ?? []) {
+      for (const i of p.items) {
+        const name = i.itemName.trim();
+        const key = `${name.toLocaleLowerCase()}|${i.unitPrice}`;
+        const fromMenu = i.foodItemId != null;
+        const b = lines.get(key);
+        if (!b) lines.set(key, { key, name, fromMenu, unitPrice: i.unitPrice, quantity: i.quantity, amount: i.lineTotal });
+        else {
+          b.quantity += i.quantity; b.amount += i.lineTotal;
+          // A typed-in "chicken momo" joins the menu's "Chicken Momo"; show the menu's spelling.
+          if (fromMenu && !b.fromMenu) { b.name = name; b.fromMenu = true; }
+        }
+      }
+    }
+    return [...lines.values()]
+      .map((b) => ({ ...b, amount: Math.round(b.amount * 100) / 100 }))
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) || a.unitPrice - b.unitPrice);
+  });
+  protected billQuantity = computed(() => this.bill().reduce((n, b) => n + b.quantity, 0));
 
   ngOnInit(): void {
     this.api.lunch(+this.id()).subscribe({ next: (l) => this.lunch.set(l), error: () => this.missing.set(true) });
