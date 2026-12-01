@@ -1,6 +1,8 @@
 # Production stack (used by .github/workflows/deploy.yml on the self-hosted runner).
+# Images are built on GitHub-hosted runners and pulled from GHCR; the server never builds.
+# The deploy pulls the commit's images and tags them :current on the server; compose never pulls itself.
 # Only the frontend is published, and only on localhost; the host nginx proxies the public domain to it.
-# Run:  docker compose -f Infra/docker-compose.prod.yml --env-file ~/lunchledger/.env up -d --build
+# Run:  docker compose -f Infra/docker-compose.prod.yml --env-file ~/lunchledger/.env up -d
 name: lunchledger
 
 services:
@@ -21,8 +23,8 @@ services:
       retries: 20
 
   backend:
-    build: ../backend
-    image: lunchledger-backend:latest
+    image: ghcr.io/maharjanprogress/lunchledger-backend:current
+    pull_policy: never
     restart: unless-stopped
     depends_on:
       postgres:
@@ -55,8 +57,8 @@ services:
       start_period: 40s
 
   frontend:
-    build: ../frontend
-    image: lunchledger-frontend:latest
+    image: ghcr.io/maharjanprogress/lunchledger-frontend:current
+    pull_policy: never
     restart: unless-stopped
     depends_on:
       backend:

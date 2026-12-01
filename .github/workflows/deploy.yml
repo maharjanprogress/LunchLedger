@@ -1,7 +1,11 @@
 name: Deploy
 
-# Every push to main: run the CI checks on GitHub-hosted runners, then deploy on the
-# self-hosted "lunch" runner (the production server) with Docker Compose.
+# Every push to main:
+#   1. checks  – the CI tests/build on GitHub-hosted runners
+#   2. images  – build the backend and frontend images on GitHub-hosted runners and push them to GHCR
+#   3. deploy  – on the self-hosted "lunch" runner (the production server): pull the images and restart
+#                the containers with the server's own /home/deploy/lunchledger/.env.
+# Building needs no settings; they are only read when the containers start. The server never builds.
 on:
   push:
     branches: [main]
@@ -18,16 +22,57 @@ jobs:
   checks:
     uses: ./.github/workflows/ci.yml
 
+  images:
+    name: Build ${{ matrix.service }} image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        service: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Image name
+        id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/lunchledger-${{ matrix.service }}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.service }}
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.name.outputs.image }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
   deploy:
     name: Deploy to lunch.progress.com.np
-    needs: checks
+    needs: [checks, images]
     runs-on: [self-hosted, Linux, X64]
+    permissions:
+      contents: read
+      packages: read
     environment:
       name: production
       url: https://lunch.progress.com.np
     env:
       ENV_FILE: /home/deploy/lunchledger/.env
       COMPOSE_FILE: Infra/docker-compose.prod.yml
+      IMAGE_TAG: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
 
@@ -38,11 +83,24 @@ jobs:
             exit 1
           fi
 
-      - name: Build images
-        run: docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" build --pull
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Pull this commit's images and tag them :current, which is what the compose file runs.
+      - name: Pull images
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          for svc in backend frontend; do
+            img="ghcr.io/$owner/lunchledger-$svc"
+            docker pull "$img:$IMAGE_TAG"
+            docker tag "$img:$IMAGE_TAG" "$img:current"
+          done
 
       - name: Start / update containers
-        run: docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d --remove-orphans
+        run: docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d --no-build --remove-orphans
 
       - name: Wait until the app answers
         run: |
@@ -59,6 +117,15 @@ jobs:
           docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" logs --tail=80 backend
           exit 1
 
-      - name: Clean up old images
+      - name: Remove older LunchLedger images
         if: always()
-        run: docker image prune -f
+        run: |
+          docker logout ghcr.io || true
+          # Old images from when the server built them itself (one-time cleanup; no-op afterwards).
+          docker rmi lunchledger-backend:latest lunchledger-frontend:latest 2>/dev/null || true
+          # Every pulled commit tag except the one now running. Older versions stay in GHCR for rollback.
+          docker images --format '{{.Repository}}:{{.Tag}}' \
+            | grep -E '^ghcr\.io/[^/]+/lunchledger-(backend|frontend):' \
+            | grep -vE ":(current|${IMAGE_TAG})$" \
+            | xargs -r docker rmi || true
+          docker image prune -f

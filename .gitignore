@@ -6,3 +6,7 @@
 *.iml
 .vscode/
 .DS_Store
+
+.claude
+.agents
+skills-lock.json
