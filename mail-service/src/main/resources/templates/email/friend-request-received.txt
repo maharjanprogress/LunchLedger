@@ -1,0 +1,11 @@
+Hi [(${recipientName})],
+
+[(${actorName})] (@[(${actorUsername})]) sent you a friend request on LunchLedger.
+
+Once you're friends, either of you can link the other to a colleague in your ledger. The linked person sees what they owe under My tabs.
+
+Review the request: [(${actionUrl})]
+
+--
+LunchLedger · [(${appHost})]
+You're getting this because of activity on your LunchLedger account.

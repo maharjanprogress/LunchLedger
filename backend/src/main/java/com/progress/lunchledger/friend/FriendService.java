@@ -32,6 +32,7 @@ public class FriendService {
     private final FriendshipRepository friendships;
     private final UserRepository users;
     private final ColleagueRepository colleagues;
+    private final FriendEmails emails;
 
     @Transactional(readOnly = true)
     public List<UserSearchResult> search(Long me, String rawQuery) {
@@ -99,11 +100,13 @@ public class FriendService {
             accept(f);
             return;
         }
+        User requester = users.getReferenceById(me);
         Friendship f = new Friendship();
-        f.setRequester(users.getReferenceById(me));
+        f.setRequester(requester);
         f.setAddressee(target);
         f.setStatus(FriendshipStatus.PENDING);
         friendships.save(f);
+        emails.requestReceived(requester, target);
     }
 
     @Transactional
@@ -134,8 +137,10 @@ public class FriendService {
         friendships.delete(f);
     }
 
-    private static void accept(Friendship f) {
+    /** Emails the person who sent the request (also when it was accepted by sending one back). */
+    private void accept(Friendship f) {
         f.setStatus(FriendshipStatus.ACCEPTED);
         f.setRespondedAt(Instant.now());
+        emails.requestAccepted(f.getRequester(), f.getAddressee());
     }
 }

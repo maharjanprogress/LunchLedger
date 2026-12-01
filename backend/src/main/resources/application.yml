@@ -25,6 +25,15 @@ spring:
   jackson:
     time-zone: ${APP_TIMEZONE:Asia/Kathmandu}
     default-property-inclusion: non_null
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      # Emails are handed to Kafka on a background thread after the request has committed. If Kafka is
+      # down, give up quickly: the email is skipped and logged, and the friend request itself still works.
+      properties:
+        max.block.ms: 5000
+        request.timeout.ms: 10000
+        delivery.timeout.ms: 30000
 
 server:
   port: ${SERVER_PORT:9030}
@@ -32,6 +41,11 @@ server:
   forward-headers-strategy: framework
   error:
     include-message: always
+
+logging:
+  level:
+    # Kafka's clients print every config value at INFO when the producer starts.
+    org.apache.kafka: WARN
 
 management:
   endpoints:
@@ -58,3 +72,7 @@ app:
     github:
       client-id: ${GITHUB_CLIENT_ID:}
       client-secret: ${GITHUB_CLIENT_SECRET:}
+  # Emails (friend requests) go to Kafka; mail-service/ renders and sends them.
+  mail:
+    enabled: ${MAIL_ENABLED:true}
+    topic: ${MAIL_TOPIC:email.send}

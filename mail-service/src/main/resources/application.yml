@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: mail-service
+  # Kafka consumer only: no web server.
+  main:
+    web-application-type: none
+  # Local runs read mail-service/.env; real environment variables (e.g. from docker-compose) take precedence.
+  config:
+    import: optional:file:.env[.properties]
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: mail-service
+      # A new consumer group starts from the oldest unread email, so nothing queued before the first start is lost.
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # Small batches: a retry pause (up to 30s) always stays far below max.poll.interval.ms (5 min).
+      max-poll-records: 10
+    # Used only to write failed messages to the dead-letter topic, unchanged.
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+mail:
+  topic: ${MAIL_TOPIC:email.send}
+  from: ${MAIL_FROM:LunchLedger <noreply@progress.com.np>}
+  resend:
+    api-key: ${RESEND_API_KEY:}
+    base-url: ${RESEND_BASE_URL:https://api.resend.com}
+    connect-timeout: 5s
+    read-timeout: 15s
+  # 2s, 4s, 8s, 16s, 30s: about a minute of retrying before a message is parked on the DLT.
+  retry:
+    initial-interval: 2s
+    multiplier: 2
+    max-interval: 30s
+    max-retries: 5
+
+logging:
+  level:
+    # Kafka's clients print every config value at INFO on start-up.
+    org.apache.kafka: WARN

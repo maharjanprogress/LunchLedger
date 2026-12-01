@@ -1,0 +1,11 @@
+Hi [(${recipientName})],
+
+[(${actorName})] (@[(${actorUsername})]) accepted your friend request on LunchLedger.
+
+You're now friends. Link [(${actorName})] to one of your colleagues and they'll see what they owe you under My tabs.
+
+Open Friends: [(${actionUrl})]
+
+--
+LunchLedger · [(${appHost})]
+You're getting this because of activity on your LunchLedger account.

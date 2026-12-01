@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--/*
+  Shared frame for every LunchLedger email, drawn as a ledger sheet in the app's "Hisab Khata" look
+  (DESIGN.md): a cloth band, then a paper sheet with an avatar gutter, the pale red margin rule, and the
+  writing column. Email clients ignore <style> blocks unevenly, so every style is inline and the layout
+  is tables.
+
+  Use from a template:  <html th:replace="~{email/layout.html :: email(|preheader text|, ~{::content})}">
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en" th:fragment="email(preheader, content)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="x-apple-disable-message-reformatting">
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light only">
+    <title th:text="${subject}">LunchLedger</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F3F4F7;-webkit-text-size-adjust:100%;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;"
+     th:text="${preheader}">Preview line shown next to the subject in the inbox</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F3F4F7"
+       style="background-color:#F3F4F7;">
+    <tr>
+        <td align="center" style="padding:32px 12px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                   style="max-width:520px;background-color:#FFFFFF;border:1px solid #DCE0E8;border-radius:12px;border-collapse:separate;overflow:hidden;">
+                <tr>
+                    <td bgcolor="#9E1B32"
+                        style="background-color:#9E1B32;padding:16px 24px;font-family:Mukta,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:20px;line-height:26px;font-weight:700;color:#FFFFFF;border-radius:11px 11px 0 0;">
+                        <a th:href="${appUrl}" href="#" style="color:#FFFFFF;text-decoration:none;">LunchLedger</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:24px 0 28px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td width="63" valign="top" align="center" style="width:63px;padding-top:30px;">
+                                    <table th:if="${actorInitials}" role="presentation" cellpadding="0" cellspacing="0" border="0">
+                                        <tr>
+                                            <td width="32" height="32" align="center" valign="middle"
+                                                th:attr="bgcolor=${actorColor}"
+                                                th:style="'width:32px;height:32px;border-radius:16px;background-color:' + ${actorColor} + ';color:#FFFFFF;font-family:Mukta,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif;font-size:13px;line-height:32px;font-weight:700;text-align:center;'"
+                                                th:text="${actorInitials}">AS</td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td valign="top"
+                                    style="border-left:2px solid #EBB3BC;padding:0 24px 0 20px;font-family:Mukta,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1B2233;">
+                                    <th:block th:replace="${content}">The email's own content</th:block>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-top:1px solid #DCE0E8;padding:14px 24px;font-family:Mukta,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:18px;color:#65708A;">
+                        You're getting this because of activity on your LunchLedger account.<br>
+                        <a th:href="${appUrl}" href="#" th:text="${appHost}" style="color:#65708A;">lunch.progress.com.np</a>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

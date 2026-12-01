@@ -11,8 +11,13 @@ public record AppProperties(
         List<String> corsAllowedOrigins,
         Jwt jwt,
         Seed seed,
-        OAuth oauth
+        OAuth oauth,
+        Mail mail
 ) {
+
+    /** Email requests for the mail service. With {@code enabled=false} nothing is published (e.g. no Kafka locally). */
+    public record Mail(boolean enabled, String topic) {
+    }
 
     public record Jwt(String secret, long expirationHours) {
     }

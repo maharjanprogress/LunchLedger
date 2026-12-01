@@ -2,7 +2,7 @@ name: Deploy
 
 # Every push to main:
 #   1. checks  – the CI tests/build on GitHub-hosted runners
-#   2. images  – build the backend and frontend images on GitHub-hosted runners and push them to GHCR
+#   2. images  – build the backend, mail-service and frontend images on GitHub-hosted runners and push them to GHCR
 #   3. deploy  – on the self-hosted "lunch" runner (the production server): pull the images and restart
 #                the containers with the server's own /home/deploy/lunchledger/.env.
 # Building needs no settings; they are only read when the containers start. The server never builds.
@@ -30,7 +30,7 @@ jobs:
       packages: write
     strategy:
       matrix:
-        service: [backend, frontend]
+        service: [backend, mail-service, frontend]
     steps:
       - uses: actions/checkout@v4
 
@@ -93,7 +93,7 @@ jobs:
       - name: Pull images
         run: |
           owner="${GITHUB_REPOSITORY_OWNER,,}"
-          for svc in backend frontend; do
+          for svc in backend mail-service frontend; do
             img="ghcr.io/$owner/lunchledger-$svc"
             docker pull "$img:$IMAGE_TAG"
             docker tag "$img:$IMAGE_TAG" "$img:current"
@@ -117,6 +117,22 @@ jobs:
           docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" logs --tail=80 backend
           exit 1
 
+      # The mail service has no HTTP port. Check it is running and did not restart during a 30s window
+      # (a crash loop). The restart count itself can be above 0 from earlier deploys of the same container.
+      - name: Check the mail service is running
+        run: |
+          compose="docker compose -f $COMPOSE_FILE --env-file $ENV_FILE"
+          id=$($compose ps -q mail-service)
+          before=$(docker inspect -f '{{.RestartCount}}' "$id")
+          sleep 30
+          read -r status after < <(docker inspect -f '{{.State.Status}} {{.RestartCount}}' "$id")
+          echo "mail-service: $status (restarts $before -> $after)"
+          $compose logs --tail=20 mail-service
+          if [ "$status" != "running" ] || [ "$after" != "$before" ]; then
+            echo "::error::mail-service is not running cleanly"
+            exit 1
+          fi
+
       - name: Remove older LunchLedger images
         if: always()
         run: |
@@ -125,7 +141,7 @@ jobs:
           docker rmi lunchledger-backend:latest lunchledger-frontend:latest 2>/dev/null || true
           # Every pulled commit tag except the one now running. Older versions stay in GHCR for rollback.
           docker images --format '{{.Repository}}:{{.Tag}}' \
-            | grep -E '^ghcr\.io/[^/]+/lunchledger-(backend|frontend):' \
+            | grep -E '^ghcr\.io/[^/]+/lunchledger-(backend|mail-service|frontend):' \
             | grep -vE ":(current|${IMAGE_TAG})$" \
             | xargs -r docker rmi || true
           docker image prune -f

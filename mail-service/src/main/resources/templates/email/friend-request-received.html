@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout.html :: email(|${actorName} (@${actorUsername}) wants to be friends on LunchLedger.|, ~{::content})}">
+<body>
+<div th:fragment="content">
+    <p style="margin:0 0 12px;font-size:14px;line-height:22px;color:#4A5470;">Hi <span th:text="${recipientName}">Ram Thapa</span>,</p>
+    <p style="margin:0;padding:0 0 9px;font-size:16px;line-height:24px;font-weight:600;color:#1B2233;border-bottom:1px solid #ECEEF3;">
+        <span th:text="${actorName}">Asha Shrestha</span> sent you a friend request
+    </p>
+    <p style="margin:0;padding:8px 0 9px;font-size:14px;line-height:22px;color:#65708A;border-bottom:1px solid #ECEEF3;">
+        @<span th:text="${actorUsername}">asha</span> on LunchLedger
+    </p>
+    <p style="margin:0;padding:8px 0 22px;font-size:14px;line-height:22px;color:#4A5470;">
+        Once you're friends, either of you can link the other to a colleague in your ledger.
+        The linked person sees what they owe under <strong style="color:#1B2233;">My tabs</strong>.
+    </p>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+            <td bgcolor="#1D3C8F" style="background-color:#1D3C8F;border-radius:20px;">
+                <a th:href="${actionUrl}" href="#"
+                   style="display:inline-block;padding:10px 24px;font-family:Mukta,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:20px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:20px;">Review request</a>
+            </td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>
