@@ -70,6 +70,71 @@ class EmailRendererTest {
                 .contains("Open Friends: https://lunch.progress.com.np/friends");
     }
 
+    private static Map<String, String> codeData() {
+        Map<String, String> d = new HashMap<>();
+        d.put("recipientName", "Asha Shrestha");
+        d.put("code", "048291");
+        d.put("expiresInMinutes", "10");
+        d.put("expiresAt", "2026-12-04T06:10:00Z");
+        d.put("appUrl", "https://lunch.progress.com.np");
+        return d;
+    }
+
+    @Test
+    void rendersEmailVerification() {
+        RenderedEmail email = renderer.render(EmailTemplate.EMAIL_VERIFICATION, codeData());
+
+        assertThat(email.subject()).isEqualTo("048291 is your LunchLedger verification code");
+        assertThat(email.html())
+                .contains("Hi <span>Asha Shrestha</span>,")
+                .contains("Confirm your email to finish signing up")
+                .contains(">048291</span>")
+                .contains("It works for <span>10</span> minutes.")
+                .contains("Enter 048291 to finish creating your LunchLedger account.")
+                // no account exists yet, so the footer says why the email came
+                .contains("this address was used to sign up for LunchLedger")
+                .doesNotContain("activity on your LunchLedger account")
+                .doesNotContain(" th:", "xmlns:th");
+        assertThat(email.text())
+                .startsWith("Hi Asha Shrestha,")
+                .contains("    048291")
+                .contains("It works for 10 minutes.")
+                .contains("this address was used to sign up for LunchLedger");
+    }
+
+    @Test
+    void rendersPasswordReset() {
+        Map<String, String> d = codeData();
+        d.put("username", "asha");
+
+        RenderedEmail email = renderer.render(EmailTemplate.PASSWORD_RESET, d);
+
+        assertThat(email.subject()).isEqualTo("048291 is your LunchLedger password reset code");
+        assertThat(email.html())
+                .contains("Reset your password")
+                .contains("Your username is @<span>asha</span>")
+                .contains(">048291</span>")
+                .contains("Enter 048291 to set a new password for @asha.")
+                .contains("activity on your LunchLedger account");
+        assertThat(email.text())
+                .contains("    048291")
+                .contains("Your username is @asha.")
+                .contains("your password stays as it is");
+    }
+
+    @Test
+    void passwordResetNeedsTheUsername() {
+        assertThatThrownBy(() -> renderer.render(EmailTemplate.PASSWORD_RESET, codeData()))
+                .isInstanceOf(InvalidMessageException.class)
+                .hasMessageContaining("username");
+    }
+
+    @Test
+    void friendEmailsKeepTheUsualFooter() {
+        assertThat(renderer.render(EmailTemplate.FRIEND_REQUEST_RECEIVED, friendData()).html())
+                .contains("<span>You&#39;re getting this because of activity on your LunchLedger account.</span>");
+    }
+
     @Test
     void escapesNamesInHtml() {
         Map<String, String> d = friendData();
@@ -113,7 +178,7 @@ class EmailRendererTest {
 
     @Test
     void unknownTemplateIsInvalid() {
-        assertThatThrownBy(() -> EmailTemplate.fromKey("password-reset"))
+        assertThatThrownBy(() -> EmailTemplate.fromKey("weekly-digest"))
                 .isInstanceOf(InvalidMessageException.class);
     }
 

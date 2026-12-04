@@ -143,4 +143,24 @@ class EmailListenerIntegrationTest {
         verify(sender, after(500).times(1)).send(any());
         assertThat(sent.getValue().idempotencyKey()).isEqualTo("m-5");
     }
+
+    @Test
+    void skipsCodesThatHaveExpired() {
+        doNothing().when(sender).send(any());
+        String expired = """
+                {"id":"m-6","template":"email-verification","to":"ram@gmail.com","createdAt":"2026-12-01T06:15:00Z",
+                 "data":{"recipientName":"Ram Thapa","code":"123456","expiresInMinutes":"10",
+                         "expiresAt":"2026-12-01T06:25:00Z","appUrl":"https://lunch.progress.com.np"}}
+                """;
+        String fresh = expired.replace("m-6", "m-7").replace("2026-12-01T06:25:00Z", "2999-01-01T00:00:00Z");
+
+        kafka.send(TOPIC, "ram@gmail.com", expired);
+        kafka.send(TOPIC, "ram@gmail.com", fresh);
+
+        ArgumentCaptor<OutgoingEmail> sent = ArgumentCaptor.forClass(OutgoingEmail.class);
+        verify(sender, timeout(10_000)).send(sent.capture());
+        verify(sender, after(500).times(1)).send(any());
+        assertThat(sent.getValue().idempotencyKey()).isEqualTo("m-7");
+        assertThat(sent.getValue().subject()).isEqualTo("123456 is your LunchLedger verification code");
+    }
 }

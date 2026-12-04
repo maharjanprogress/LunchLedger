@@ -5,9 +5,10 @@
   writing column. Email clients ignore <style> blocks unevenly, so every style is inline and the layout
   is tables.
 
-  Use from a template:  <html th:replace="~{email/layout.html :: email(|preheader text|, ~{::content})}">
+  Use from a template:  <html th:replace="~{email/layout.html :: email(|preheader text|, null, ~{::content})}">
+  The second argument replaces the footer's first line; null keeps the usual "activity on your account".
 */-->
-<html xmlns:th="http://www.thymeleaf.org" lang="en" th:fragment="email(preheader, content)">
+<html xmlns:th="http://www.thymeleaf.org" lang="en" th:fragment="email(preheader, footer, content)">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -55,7 +56,7 @@
                 </tr>
                 <tr>
                     <td style="border-top:1px solid #DCE0E8;padding:14px 24px;font-family:Mukta,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:18px;color:#65708A;">
-                        You're getting this because of activity on your LunchLedger account.<br>
+                        <span th:text="${footer} ?: 'You\'re getting this because of activity on your LunchLedger account.'">You're getting this because of activity on your LunchLedger account.</span><br>
                         <a th:href="${appUrl}" href="#" th:text="${appHost}" style="color:#65708A;">lunch.progress.com.np</a>
                     </td>
                 </tr>

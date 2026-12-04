@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{email/layout.html :: email(|You and ${actorName} are now friends on LunchLedger.|, ~{::content})}">
+      th:replace="~{email/layout.html :: email(|You and ${actorName} are now friends on LunchLedger.|, null, ~{::content})}">
 <body>
 <div th:fragment="content">
     <p style="margin:0 0 12px;font-size:14px;line-height:22px;color:#4A5470;">Hi <span th:text="${recipientName}">Asha Shrestha</span>,</p>

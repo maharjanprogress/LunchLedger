@@ -1,0 +1,13 @@
+Hi [(${recipientName})],
+
+Your LunchLedger verification code is:
+
+    [(${code})]
+
+Enter it on the sign-up page to finish creating your account. It works for [(${expiresInMinutes})] minutes.
+
+If you didn't sign up for LunchLedger, you can ignore this email: no account is created without this code.
+
+--
+LunchLedger · [(${appHost})]
+You're getting this because this address was used to sign up for LunchLedger.

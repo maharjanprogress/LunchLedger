@@ -13,6 +13,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
+
 /**
  * Reads email requests from Kafka and sends them. Exceptions decide what happens next (see KafkaConfig):
  * {@link InvalidMessageException} and permanent send errors go straight to the dead-letter topic, anything
@@ -27,6 +31,7 @@ public class EmailListener {
     private final EmailRenderer renderer;
     private final EmailSender sender;
     private final MailProperties props;
+    private final Clock clock;
 
     /** Values arrive as JSON text, so a message that isn't valid JSON still reaches the DLT unchanged. */
     @KafkaListener(topics = "${mail.topic}")
@@ -47,9 +52,29 @@ public class EmailListener {
                     Recipients.mask(message.to()));
             return;
         }
+        if (isExpired(message)) {
+            log.info("Skipping {} email {}: what it carries has expired", template.key(), message.id());
+            return;
+        }
         RenderedEmail email = renderer.render(template, message.data());
         sender.send(new OutgoingEmail(message.id(), template.key(), props.from(), message.to(),
                 email.subject(), email.html(), email.text()));
+    }
+
+    /**
+     * An email can carry {@code expiresAt} (one-time codes do): after it, sending is pointless, e.g. when
+     * a message waited out a long outage or used up its retries.
+     */
+    private boolean isExpired(EmailMessage message) {
+        String expiresAt = message.data() == null ? null : message.data().get("expiresAt");
+        if (expiresAt == null || expiresAt.isBlank()) {
+            return false;
+        }
+        try {
+            return !clock.instant().isBefore(Instant.parse(expiresAt));
+        } catch (DateTimeParseException e) {
+            throw new InvalidMessageException("Email " + message.id() + " has an invalid expiresAt", e);
+        }
     }
 
     private EmailMessage parse(String payload) {

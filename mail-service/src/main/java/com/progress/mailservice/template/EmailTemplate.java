@@ -19,7 +19,15 @@ public enum EmailTemplate {
 
     /** To the person who sent the request, once the other person accepts. */
     FRIEND_REQUEST_ACCEPTED("friend-request-accepted", Fields.FRIEND,
-            d -> d.get("actorName") + " accepted your friend request");
+            d -> d.get("actorName") + " accepted your friend request"),
+
+    /** The code that finishes a sign-up. The code is in the subject so it shows in the notification. */
+    EMAIL_VERIFICATION("email-verification", Fields.CODE,
+            d -> d.get("code") + " is your LunchLedger verification code"),
+
+    /** The code that lets the account's owner set a new password. */
+    PASSWORD_RESET("password-reset", Fields.RESET,
+            d -> d.get("code") + " is your LunchLedger password reset code");
 
     private final String key;
     private final List<String> requiredFields;
@@ -54,5 +62,11 @@ public enum EmailTemplate {
         /** The recipient is the person the email goes to; the actor is the friend who sent or accepted. */
         static final List<String> FRIEND = List.of(
                 "recipientName", "actorId", "actorName", "actorUsername", "actionUrl", "appUrl");
+
+        /** {@code expiresAt} (ISO-8601 instant): after it the code is useless, so the email is skipped. */
+        static final List<String> CODE = List.of("recipientName", "code", "expiresInMinutes", "expiresAt", "appUrl");
+
+        static final List<String> RESET = List.of(
+                "recipientName", "username", "code", "expiresInMinutes", "expiresAt", "appUrl");
     }
 }
