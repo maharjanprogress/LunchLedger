@@ -100,8 +100,7 @@ export class ProfilePage {
     this.auth.changePassword({ currentPassword: hasPassword ? v.currentPassword : undefined, newPassword: v.newPassword }).subscribe({
       next: () => {
         this.pw.reset();
-        this.toast.ok('Password updated.');
-        if (!hasPassword) this.auth.restore();
+        this.toast.ok(`${hasPassword ? 'Password updated' : 'Password set'}. Other devices have been signed out.`);
       },
       error: (e) => this.toast.ok(errorMessage(e)),
     });

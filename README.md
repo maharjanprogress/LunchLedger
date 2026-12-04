@@ -7,6 +7,7 @@ Stop calculating and remembering shared lunch expenses by hand. You pay for lunc
 - **Expense tracking**: each person's share is calculated automatically, with per-colleague history and daily totals.
 - **Payments**: record cash, wallet (eSewa/Khalti…) or bank payments. Payments settle each colleague's **oldest lunches first**, and every lunch share becomes *Unpaid*, *Part paid* or *Paid* automatically. Overpayment becomes credit.
 - **Friends & My tabs**: find other users by username or email and send a friend request. Link an accepted friend to one of your colleague entries, and they get a read-only **My tabs** view of what they owe you. Both people get an email when a request is sent and when it's accepted.
+- **Accounts**: sign up with a username, email and password, confirmed by a 6-digit code sent to the email (the account is only created once the code is entered), or with Google/GitHub. Forgot your password? Enter your username or email and set a new one with an emailed code.
 - **Dashboard & reports**: total spent, outstanding, pending payments, today/week/month totals, who owes what, and daily/weekly (Sunday-start)/monthly summaries.
 
 Currency is NPR (Rs.), the timezone is Asia/Kathmandu, and weeks start on Sunday.
@@ -65,9 +66,9 @@ cp .env.example .env          # leave RESEND_API_KEY blank to only log emails
 ./mvnw spring-boot:run
 ```
 
-To run the backend without Kafka, set `MAIL_ENABLED=false` in `backend/.env`.
+To run the backend without Kafka, set `MAIL_ENABLED=false` in `backend/.env`. Sign-up and password-reset codes are then written to the backend log (`Mail is disabled, so here is the … code for …`).
 
-Tests: `cd backend && ./mvnw test` covers FIFO payment allocation, lunch status rules, Sunday-start week bucketing, and which friend-request email goes to whom. `cd mail-service && ./mvnw test` covers rendering, Resend error handling, and the Kafka path (retries and dead letters) against an embedded broker.
+Tests: `cd backend && ./mvnw test` covers FIFO payment allocation, lunch status rules, Sunday-start week bucketing, which friend-request email goes to whom, sign-up and password-reset codes (limits, wrong tries, expiry), and signing out other devices. `cd mail-service && ./mvnw test` covers rendering, Resend error handling, skipping expired codes, and the Kafka path (retries and dead letters) against an embedded broker.
 
 ## Email (Kafka + Resend)
 
@@ -79,6 +80,7 @@ backend ──(after commit)──▶ Kafka topic email.send ──▶ mail-serv
 ```
 
 - **What is sent:** a friend request emails the person who received it (`friend-request-received`). An acceptance emails the person who sent the request (`friend-request-accepted`). This includes the case where sending a request back accepts the pending one automatically. Declines, cancellations and unfriending send nothing.
+- **Codes:** sign-up sends `email-verification`, forgot password sends `password-reset`. The code is in the subject. These are not fire-and-forget: the backend waits up to 5 seconds for Kafka to take the email and, if it can't, rolls back and answers `503 We couldn't send the email right now`. Each carries `expiresAt`; the mail service skips one whose code has expired (e.g. after an outage or its retries).
 - **Backend:** `friend/FriendEmails` picks the template and its values; `notification/KafkaEmailForwarder` publishes the JSON only after the transaction commits, on a background thread. If Kafka is down the request still succeeds: the producer holds the email for up to 30 seconds, then logs `Could not queue … email` and drops it.
 - **Message** (`EmailMessage`, a copy in each project): `{"id", "template", "to", "data": {…}, "createdAt"}`, keyed by recipient. `id` is a UUID and doubles as Resend's `Idempotency-Key`, so a redelivered message is never sent twice.
 - **Mail service:** owns the wording. Templates are in `mail-service/src/main/resources/templates/email/`: an `.html` file (the ledger-sheet look from DESIGN.md, inline styles) and a `.txt` plain-text part for each, sharing `layout.html`. Sender: `MAIL_FROM` (default `LunchLedger <noreply@progress.com.np>`).
@@ -129,17 +131,26 @@ OAuth buttons appear only once a provider's keys are set. Leave a pair blank to 
 
 If an OAuth email matches an existing account, the provider is linked to that account. Otherwise a new client account is created with a generated username, which the user can change under Profile.
 
+## Email codes
+
+Sign-up and password reset use 6-digit codes sent by email (`backend/…/auth/code/`).
+
+- **Sign-up:** `register` checks the details and emails a code; the details wait in `email_codes` with the password already hashed. `register/verify` creates the account and signs in. An unverified sign-up never holds a username or email. Every account that exists has a verified email (OAuth emails are verified by the provider, and accounts from before codes existed count as verified), so `users` has no "verified" flag.
+- **Password reset:** `password/forgot` takes a username or email and always answers the same way, whether or not the account exists, so it can't be used to find accounts. `password/reset` takes the code and the new password, signs in, and signs out every other device. It works for Google/GitHub-only accounts too, which gives them a password.
+- **Limits** (`app.email-codes` in `application.yml`): a code works for 10 minutes; only the newest code for an address works; 5 wrong tries void it; one code per address per 60 seconds and 5 per hour. Codes are stored as an HMAC keyed by the JWT secret, never in plain text. Rows older than a day are deleted hourly.
+- **Signing out other devices:** `users.token_version` is in every JWT (`ver`). A password reset or change bumps it, so older tokens stop working; the device that made the change gets a new token.
+
 ## Roles
 
 Every account has the `CLIENT` role. The `roles` table and JWT role claims are in place so that an `ADMIN` role for monitoring can be added later without schema changes.
 
 ## API overview
 
-All endpoints are under `/api` and require `Authorization: Bearer <jwt>`, except `auth/login`, `auth/register` and `auth/providers`.
+All endpoints are under `/api` and require `Authorization: Bearer <jwt>`, except `auth/login`, `auth/register` (and `register/resend`, `register/verify`), `auth/password/forgot`, `auth/password/reset` and `auth/providers`.
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST auth/register`, `POST auth/login`, `GET auth/providers`, `GET/PUT auth/me`, `POST auth/me/password` |
+| Auth | `POST auth/register` (emails a code), `POST auth/register/resend`, `POST auth/register/verify` (creates the account), `POST auth/login`, `POST auth/password/forgot`, `POST auth/password/reset`, `GET auth/providers`, `GET/PUT auth/me`, `POST auth/me/password` |
 | Colleagues | `GET/POST colleagues`, `GET/PUT/DELETE colleagues/{id}` (DELETE archives), `POST colleagues/{id}/restore`, `PUT/DELETE colleagues/{id}/link` |
 | Restaurants | `GET/POST restaurants`, `GET/PUT/DELETE restaurants/{id}`, `POST restaurants/{id}/items`, `PUT/DELETE restaurants/{id}/items/{itemId}` |
 | Lunches | `GET lunches?from&to&restaurantId`, `POST lunches`, `GET/PUT/DELETE lunches/{id}` |

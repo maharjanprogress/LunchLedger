@@ -7,6 +7,8 @@ export interface Me {
   roles: string[]; hasPassword: boolean; linkedProviders: string[];
 }
 export interface AuthResponse { token: string; user: Me; }
+/** A 6-digit code was emailed (for a password reset: maybe; `email` is then left out). */
+export interface CodeSent { email?: string; expiresInSeconds: number; resendInSeconds: number; }
 
 export type ShareStatus = 'PENDING' | 'PARTIAL' | 'PAID' | 'SELF';
 export type LunchStatus = 'SETTLED' | 'PARTIAL' | 'PENDING';

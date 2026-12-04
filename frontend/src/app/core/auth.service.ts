@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, firstValueFrom, map, tap } from 'rxjs';
-import { AuthResponse, Me } from './models';
+import { AuthResponse, CodeSent, Me } from './models';
 
 const TOKEN_KEY = 'll.token';
 
@@ -35,8 +35,28 @@ export class AuthService {
     return this.http.post<AuthResponse>('/api/auth/login', { identifier, password }).pipe(tap((r) => this.accept(r)), map((r) => r.user));
   }
 
-  register(body: { username: string; email: string; fullName: string; password: string }): Observable<Me> {
-    return this.http.post<AuthResponse>('/api/auth/register', body).pipe(tap((r) => this.accept(r)), map((r) => r.user));
+  /** Sign-up step 1: emails a code. The account only exists once {@link verifyRegistration} succeeds. */
+  register(body: { username: string; email: string; fullName: string; password: string }): Observable<CodeSent> {
+    return this.http.post<CodeSent>('/api/auth/register', body);
+  }
+
+  resendRegistrationCode(email: string): Observable<CodeSent> {
+    return this.http.post<CodeSent>('/api/auth/register/resend', { email });
+  }
+
+  /** Sign-up step 2: creates the account and signs in. */
+  verifyRegistration(email: string, code: string): Observable<Me> {
+    return this.http.post<AuthResponse>('/api/auth/register/verify', { email, code }).pipe(tap((r) => this.accept(r)), map((r) => r.user));
+  }
+
+  /** Emails a reset code if the account exists; the answer is the same either way. */
+  forgotPassword(identifier: string): Observable<CodeSent> {
+    return this.http.post<CodeSent>('/api/auth/password/forgot', { identifier });
+  }
+
+  /** Sets the new password (other devices are signed out) and signs in here. */
+  resetPassword(body: { identifier: string; code: string; newPassword: string }): Observable<Me> {
+    return this.http.post<AuthResponse>('/api/auth/password/reset', body).pipe(tap((r) => this.accept(r)), map((r) => r.user));
   }
 
   /** OAuth callback hands us a bare token. */
@@ -53,8 +73,9 @@ export class AuthService {
     return this.http.put<Me>('/api/auth/me', body).pipe(tap((u) => this.user.set(u)));
   }
 
-  changePassword(body: { currentPassword?: string; newPassword: string }): Observable<void> {
-    return this.http.post<void>('/api/auth/me/password', body);
+  /** Other devices are signed out; this one gets a fresh token. */
+  changePassword(body: { currentPassword?: string; newPassword: string }): Observable<Me> {
+    return this.http.post<AuthResponse>('/api/auth/me/password', body).pipe(tap((r) => this.accept(r)), map((r) => r.user));
   }
 
   logout(redirect = true): void {

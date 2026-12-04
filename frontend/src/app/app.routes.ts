@@ -23,6 +23,10 @@ export const routes: Routes = [
     data: seo('Create a LunchLedger account to split office lunches by who ate what, track repayments and see at a glance who still owes you.'),
     loadComponent: () => import('./pages/auth/register.page').then((m) => m.RegisterPage),
   },
+  {
+    path: 'forgot-password', canActivate: [guestGuard], title: 'Reset password · LunchLedger',
+    loadComponent: () => import('./pages/auth/forgot-password.page').then((m) => m.ForgotPasswordPage),
+  },
   { path: 'auth/callback', title: 'Signing in · LunchLedger', loadComponent: () => import('./pages/auth/oauth-callback.page').then((m) => m.OAuthCallbackPage) },
   {
     path: '',

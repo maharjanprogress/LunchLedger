@@ -36,6 +36,9 @@ import { OAuthButtonsComponent } from './oauth-buttons.component';
           </button>
           @if (form.controls.password.hasError('required')) { <mat-error>Enter your password</mat-error> }
         </mat-form-field>
+        <div class="forgot">
+          <a routerLink="/forgot-password" [queryParams]="{ identifier: form.controls.identifier.value.trim() || null }">Forgot password?</a>
+        </div>
         <button mat-flat-button class="submit" type="submit" [disabled]="busy()">
           @if (busy()) { <mat-spinner diameter="20" /> } @else { Sign in }
         </button>

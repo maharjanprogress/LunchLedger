@@ -6,3 +6,12 @@ form { display: grid; gap: 4px; }
 .error { display: flex; gap: 8px; align-items: flex-start; background: var(--danger-bg); color: var(--danger); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: var(--t-sm); }
 .error mat-icon { width: 20px; height: 20px; font-size: 20px; flex: none; }
 .hint { font-size: var(--t-sm); color: var(--ink-3); margin-top: 10px; }
+.sent-to { color: var(--ink-2); margin: 6px 0 22px; }
+.sent-to strong { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.code-input input {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums;
+  letter-spacing: .45em; text-align: center; padding-left: .45em;
+}
+.code-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; margin-top: 10px; }
+.forgot { display: flex; justify-content: flex-end; margin: -6px 0 4px; font-size: var(--t-sm); }
