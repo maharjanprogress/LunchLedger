@@ -42,7 +42,8 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/providers").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/register/**",
+                                "/api/auth/password/forgot", "/api/auth/password/reset", "/api/auth/providers").permitAll()
                         .requestMatchers("/oauth2/**", "/login/oauth2/**", "/actuator/health", "/error").permitAll()
                         .requestMatchers("/api/**").hasRole("CLIENT")
                         .anyRequest().denyAll())

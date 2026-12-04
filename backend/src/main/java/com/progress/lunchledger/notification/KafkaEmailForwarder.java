@@ -12,15 +12,23 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
 /**
- * Hands queued emails to Kafka once the transaction that queued them has committed. It runs on a
- * background thread and never throws: if Kafka is unreachable the email is logged and dropped, and the
- * user's request is not slowed down or failed by it.
+ * Hands emails to Kafka. {@link #forward} takes queued emails once the transaction that queued them has
+ * committed; it runs on a background thread and never throws: if Kafka is unreachable the email is logged
+ * and dropped, and the user's request is not slowed down or failed by it. {@link #sendNow} is for emails
+ * the user is waiting on: it waits for Kafka and reports a failure.
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 class KafkaEmailForwarder {
+
+    /** How long a user waits for Kafka to take an email they asked for, on top of max.block.ms. */
+    private static final long SEND_NOW_TIMEOUT_SECONDS = 5;
 
     private final KafkaTemplate<String, String> kafka;
     private final ObjectMapper objectMapper;
@@ -47,5 +55,32 @@ class KafkaEmailForwarder {
         } catch (JsonProcessingException | RuntimeException ex) {
             log.warn("Could not queue {} email {}: {}", email.template(), email.id(), ex.getMessage());
         }
+    }
+
+    /** Public so the @Async proxy of this class passes the call through. */
+    public boolean sendNow(EmailMessage email) {
+        AppProperties.Mail mail = props.mail();
+        if (!mail.enabled()) {
+            return false;
+        }
+        try {
+            String json = objectMapper.writeValueAsString(email);
+            kafka.send(mail.topic(), email.to(), json).get(SEND_NOW_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            log.debug("Queued {} email {}", email.template(), email.id());
+            return true;
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw notSent(email, ex);
+        } catch (ExecutionException ex) {
+            throw notSent(email, ex.getCause() == null ? ex : ex.getCause());
+        } catch (JsonProcessingException | TimeoutException | RuntimeException ex) {
+            throw notSent(email, ex);
+        }
+    }
+
+    private static EmailNotSentException notSent(EmailMessage email, Throwable cause) {
+        String reason = NestedExceptionUtils.getMostSpecificCause(cause).getMessage();
+        log.warn("Could not queue {} email {}: {}", email.template(), email.id(), reason);
+        return new EmailNotSentException("Could not queue " + email.template() + " email: " + reason, cause);
     }
 }

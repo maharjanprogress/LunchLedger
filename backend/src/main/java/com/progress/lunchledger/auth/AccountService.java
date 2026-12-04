@@ -3,7 +3,6 @@ package com.progress.lunchledger.auth;
 import com.progress.lunchledger.auth.AuthDtos.ChangePasswordRequest;
 import com.progress.lunchledger.auth.AuthDtos.LoginRequest;
 import com.progress.lunchledger.auth.AuthDtos.MeResponse;
-import com.progress.lunchledger.auth.AuthDtos.RegisterRequest;
 import com.progress.lunchledger.auth.AuthDtos.UpdateProfileRequest;
 import com.progress.lunchledger.colleague.Colleague;
 import com.progress.lunchledger.colleague.ColleagueRepository;
@@ -35,24 +34,27 @@ public class AccountService {
     private final ColleagueRepository colleagues;
     private final PasswordEncoder passwordEncoder;
 
-    @Transactional
-    public User register(RegisterRequest req) {
-        String username = req.username().trim();
-        String email = req.email().trim().toLowerCase(Locale.ROOT);
+    /** Throws 409 if the username or email already belongs to an account. */
+    @Transactional(readOnly = true)
+    public void requireAvailable(String username, String email) {
         if (users.existsByUsernameIgnoreCase(username)) {
             throw ApiException.conflict("That username is taken");
         }
         if (users.existsByEmailIgnoreCase(email)) {
             throw ApiException.conflict("An account with that email already exists");
         }
-        return createUser(username, email, req.fullName().trim(), passwordEncoder.encode(req.password()), null);
+    }
+
+    /** The account a username or email belongs to; an identifier containing "@" is an email. */
+    @Transactional(readOnly = true)
+    public Optional<User> findByIdentifier(String identifier) {
+        String id = identifier.trim();
+        return id.contains("@") ? users.findByEmailIgnoreCase(id) : users.findByUsernameIgnoreCase(id);
     }
 
     @Transactional(readOnly = true)
     public User authenticate(LoginRequest req) {
-        String id = req.identifier().trim();
-        Optional<User> user = id.contains("@") ? users.findByEmailIgnoreCase(id) : users.findByUsernameIgnoreCase(id);
-        User u = user.orElseThrow(() -> new BadCredentialsException("bad credentials"));
+        User u = findByIdentifier(req.identifier()).orElseThrow(() -> new BadCredentialsException("bad credentials"));
         if (u.getPasswordHash() == null) {
             throw ApiException.badRequest("This account uses Google or GitHub sign-in. Use that button, or set a password from your profile.");
         }
@@ -111,14 +113,22 @@ public class AccountService {
         return toMe(u);
     }
 
+    /** Sets the new password and signs out every other device; the caller issues this device a new token. */
     @Transactional
-    public void changePassword(Long userId, ChangePasswordRequest req) {
+    public User changePassword(Long userId, ChangePasswordRequest req) {
         User u = get(userId);
         if (u.getPasswordHash() != null
                 && (req.currentPassword() == null || !passwordEncoder.matches(req.currentPassword(), u.getPasswordHash()))) {
             throw ApiException.badRequest("Current password is incorrect");
         }
-        u.setPasswordHash(passwordEncoder.encode(req.newPassword()));
+        setPassword(u, req.newPassword());
+        return u;
+    }
+
+    /** Sets a new password and makes every token issued so far stop working. */
+    public void setPassword(User u, String rawPassword) {
+        u.setPasswordHash(passwordEncoder.encode(rawPassword));
+        u.revokeTokens();
     }
 
     @Transactional

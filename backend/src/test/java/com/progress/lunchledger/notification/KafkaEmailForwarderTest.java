@@ -15,6 +15,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -35,7 +36,7 @@ class KafkaEmailForwarderTest {
 
     private KafkaEmailForwarder forwarder(boolean enabled) {
         return new KafkaEmailForwarder(kafka, json, new AppProperties(null, null, null, null, null, null,
-                new AppProperties.Mail(enabled, "email.send")));
+                new AppProperties.Mail(enabled, "email.send"), null));
     }
 
     @Test
@@ -64,5 +65,36 @@ class KafkaEmailForwarderTest {
         when(kafka.send(anyString(), anyString(), any())).thenThrow(new TimeoutException("Kafka is down"));
 
         assertThatCode(() -> forwarder(true).forward(EMAIL)).doesNotThrowAnyException();
+    }
+
+    @Test
+    void sendNowWaitsForKafka() {
+        when(kafka.send(anyString(), anyString(), anyString())).thenReturn(CompletableFuture.completedFuture(null));
+
+        assertThat(forwarder(true).sendNow(EMAIL)).isTrue();
+        verify(kafka).send(eq("email.send"), eq("ram@gmail.com"), anyString());
+    }
+
+    @Test
+    void sendNowReportsAFailedSend() {
+        when(kafka.send(anyString(), anyString(), anyString()))
+                .thenReturn(CompletableFuture.failedFuture(new TimeoutException("Kafka is down")));
+
+        assertThatThrownBy(() -> forwarder(true).sendNow(EMAIL))
+                .isInstanceOf(EmailNotSentException.class)
+                .hasMessageContaining("Kafka is down");
+    }
+
+    @Test
+    void sendNowReportsAKafkaThatCantBeReached() {
+        when(kafka.send(anyString(), anyString(), any())).thenThrow(new TimeoutException("Kafka is down"));
+
+        assertThatThrownBy(() -> forwarder(true).sendNow(EMAIL)).isInstanceOf(EmailNotSentException.class);
+    }
+
+    @Test
+    void sendNowSendsNothingWhenDisabled() {
+        assertThat(forwarder(false).sendNow(EMAIL)).isFalse();
+        verifyNoInteractions(kafka);
     }
 }

@@ -72,7 +72,13 @@ app:
     github:
       client-id: ${GITHUB_CLIENT_ID:}
       client-secret: ${GITHUB_CLIENT_SECRET:}
-  # Emails (friend requests) go to Kafka; mail-service/ renders and sends them.
+  # Emails (friend requests, sign-up and password reset codes) go to Kafka; mail-service/ renders and sends them.
   mail:
     enabled: ${MAIL_ENABLED:true}
     topic: ${MAIL_TOPIC:email.send}
+  # Codes for sign-up verification and password reset.
+  email-codes:
+    ttl: 10m
+    max-attempts: 5
+    resend-wait: 60s
+    max-per-hour: 5

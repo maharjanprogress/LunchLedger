@@ -23,6 +23,39 @@ public final class AuthDtos {
             @NotBlank(message = "Password is required") @Size(min = 6, max = 100, message = "Password must be at least 6 characters") String password) {
     }
 
+    public static final String CODE_REGEX = "^\\d{6}$";
+    public static final String CODE_MESSAGE = "Enter the 6-digit code from the email";
+
+    public record ResendCodeRequest(
+            @NotBlank(message = "Email is required") @Email(message = "Enter a valid email") @Size(max = 255) String email) {
+    }
+
+    public record VerifyRegistrationRequest(
+            @NotBlank(message = "Email is required") @Email(message = "Enter a valid email") @Size(max = 255) String email,
+            @NotBlank(message = CODE_MESSAGE) @Pattern(regexp = CODE_REGEX, message = CODE_MESSAGE) String code) {
+    }
+
+    public record ForgotPasswordRequest(
+            @NotBlank(message = "Enter your username or email") @Size(max = 255) String identifier) {
+    }
+
+    public record ResetPasswordRequest(
+            @NotBlank(message = "Enter your username or email") @Size(max = 255) String identifier,
+            @NotBlank(message = CODE_MESSAGE) @Pattern(regexp = CODE_REGEX, message = CODE_MESSAGE) String code,
+            @NotBlank(message = "New password is required") @Size(min = 6, max = 100, message = "Password must be at least 6 characters") String newPassword) {
+    }
+
+    /**
+     * A code was sent (or, for a password reset, may have been: the answer is the same whether or not
+     * the account exists, so {@code email} is left out there).
+     *
+     * @param email            where the sign-up code went
+     * @param expiresInSeconds how long the code works
+     * @param resendInSeconds  when the user may ask for another one
+     */
+    public record CodeSentResponse(String email, long expiresInSeconds, long resendInSeconds) {
+    }
+
     public record LoginRequest(
             @NotBlank(message = "Enter your username or email") String identifier,
             @NotBlank(message = "Enter your password") String password) {

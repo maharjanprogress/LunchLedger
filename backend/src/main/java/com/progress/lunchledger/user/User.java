@@ -43,9 +43,18 @@ public class User extends Auditable {
     @Column(name = "avatar_url", length = 1024)
     private String avatarUrl;
 
+    /** Part of every token; bumping it signs the user out everywhere (see JwtService). */
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "user_roles",
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Role> roles = new HashSet<>();
+
+    /** Makes every token issued so far stop working. */
+    public void revokeTokens() {
+        tokenVersion++;
+    }
 }

@@ -22,6 +22,9 @@ import java.util.Optional;
 @Service
 public class JwtService {
 
+    /** The user's token version; tokens from before this claim existed count as version 0. */
+    private static final String VERSION_CLAIM = "ver";
+
     private final SecretKey key;
     private final Duration ttl;
 
@@ -41,6 +44,7 @@ public class JwtService {
                 .subject(String.valueOf(user.getId()))
                 .claim("username", user.getUsername())
                 .claim("roles", user.getRoles().stream().map(Role::getName).toList())
+                .claim(VERSION_CLAIM, user.getTokenVersion())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(ttl)))
                 .signWith(key)
@@ -52,10 +56,12 @@ public class JwtService {
             Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
             @SuppressWarnings("unchecked")
             List<String> roles = claims.get("roles", List.class);
+            Integer version = claims.get(VERSION_CLAIM, Integer.class);
             return Optional.of(new AuthPrincipal(
                     Long.valueOf(claims.getSubject()),
                     claims.get("username", String.class),
-                    roles == null ? List.of() : roles));
+                    roles == null ? List.of() : roles,
+                    version == null ? 0 : version));
         } catch (JwtException | IllegalArgumentException e) {
             return Optional.empty();
         }

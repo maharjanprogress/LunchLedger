@@ -2,11 +2,17 @@ package com.progress.lunchledger.auth;
 
 import com.progress.lunchledger.auth.AuthDtos.AuthResponse;
 import com.progress.lunchledger.auth.AuthDtos.ChangePasswordRequest;
+import com.progress.lunchledger.auth.AuthDtos.CodeSentResponse;
+import com.progress.lunchledger.auth.AuthDtos.ForgotPasswordRequest;
 import com.progress.lunchledger.auth.AuthDtos.LoginRequest;
 import com.progress.lunchledger.auth.AuthDtos.MeResponse;
 import com.progress.lunchledger.auth.AuthDtos.ProvidersResponse;
 import com.progress.lunchledger.auth.AuthDtos.RegisterRequest;
+import com.progress.lunchledger.auth.AuthDtos.ResendCodeRequest;
+import com.progress.lunchledger.auth.AuthDtos.ResetPasswordRequest;
 import com.progress.lunchledger.auth.AuthDtos.UpdateProfileRequest;
+import com.progress.lunchledger.auth.AuthDtos.VerifyRegistrationRequest;
+import com.progress.lunchledger.auth.code.EmailCodeService;
 import com.progress.lunchledger.security.CurrentUser;
 import com.progress.lunchledger.security.JwtService;
 import com.progress.lunchledger.security.OAuthClientsConfig;
@@ -28,21 +34,47 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AccountService accounts;
+    private final EmailCodeService emailCodes;
     private final JwtService jwt;
     private final CurrentUser currentUser;
     private final OAuthClientsConfig oauthClients;
 
+    /** Step 1 of sign-up: checks the details and emails a code. Nothing is created yet. */
     @PostMapping("/register")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public CodeSentResponse register(@Valid @RequestBody RegisterRequest req) {
+        return emailCodes.startRegistration(req);
+    }
+
+    @PostMapping("/register/resend")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public CodeSentResponse resendRegistrationCode(@Valid @RequestBody ResendCodeRequest req) {
+        return emailCodes.resendRegistration(req);
+    }
+
+    /** Step 2 of sign-up: the code is right, so the account is created and signed in. */
+    @PostMapping("/register/verify")
     @ResponseStatus(HttpStatus.CREATED)
-    public AuthResponse register(@Valid @RequestBody RegisterRequest req) {
-        User u = accounts.register(req);
-        return new AuthResponse(jwt.issue(u), accounts.toMe(u));
+    public AuthResponse verifyRegistration(@Valid @RequestBody VerifyRegistrationRequest req) {
+        return signedIn(emailCodes.completeRegistration(req));
+    }
+
+    /** Emails a reset code if the account exists; the answer is the same either way. */
+    @PostMapping("/password/forgot")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public CodeSentResponse forgotPassword(@Valid @RequestBody ForgotPasswordRequest req) {
+        return emailCodes.requestPasswordReset(req);
+    }
+
+    /** Sets a new password with the emailed code, signs out other devices and signs this one in. */
+    @PostMapping("/password/reset")
+    public AuthResponse resetPassword(@Valid @RequestBody ResetPasswordRequest req) {
+        return signedIn(emailCodes.resetPassword(req));
     }
 
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest req) {
-        User u = accounts.authenticate(req);
-        return new AuthResponse(jwt.issue(u), accounts.toMe(u));
+        return signedIn(accounts.authenticate(req));
     }
 
     /** OAuth providers with keys configured; the login page only shows these buttons. */
@@ -61,9 +93,13 @@ public class AuthController {
         return accounts.updateProfile(currentUser.id(), req);
     }
 
+    /** Other devices are signed out; this one gets a fresh token. */
     @PostMapping("/me/password")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changePassword(@Valid @RequestBody ChangePasswordRequest req) {
-        accounts.changePassword(currentUser.id(), req);
+    public AuthResponse changePassword(@Valid @RequestBody ChangePasswordRequest req) {
+        return signedIn(accounts.changePassword(currentUser.id(), req));
+    }
+
+    private AuthResponse signedIn(User u) {
+        return new AuthResponse(jwt.issue(u), accounts.toMe(u));
     }
 }
