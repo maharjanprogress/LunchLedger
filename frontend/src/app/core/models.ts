@@ -15,8 +15,13 @@ export type LunchStatus = 'SETTLED' | 'PARTIAL' | 'PENDING';
 export type PaymentMethod = 'CASH' | 'WALLET' | 'BANK_TRANSFER' | 'OTHER';
 export type Period = 'DAILY' | 'WEEKLY' | 'MONTHLY';
 
+/**
+ * totalOwed is what they ate; takenOver is parts of others' tabs they took on; handedOver is parts of their tab
+ * others took on. balance = totalOwed + takenOver - totalPaid - handedOver.
+ */
 export interface Totals {
-  totalOwed: number; totalPaid: number; balance: number; unpaidCount: number; lastLunchDate?: string;
+  totalOwed: number; takenOver: number; totalPaid: number; handedOver: number; balance: number;
+  unpaidCount: number; lastLunchDate?: string;
 }
 
 export interface Colleague {
@@ -26,9 +31,20 @@ export interface Colleague {
 export interface ColleagueRequest { name: string; notes?: string | null; regular?: boolean; }
 
 export interface LedgerItem { name: string; quantity: number; unitPrice: number; lineTotal: number; }
+/** One taker of a handover; `self` is the khata owner ("Me"). */
+export interface HandoverParty { colleagueId: number; name: string; self: boolean; amount: number; }
+/** A charge on the giver's tab that a handover paid off. */
+export interface CoveredEntry { date: string; title: string; amount: number; items: LedgerItem[]; }
+export interface HandoverInfo {
+  handoverId: number; fromColleagueId: number; fromName: string; total: number;
+  parties: HandoverParty[]; covers: CoveredEntry[];
+}
+/** HANDOVER_IN: took on part of someone's tab (a charge). HANDOVER_OUT: others took on part of this tab (a credit). */
+export type EntryType = 'LUNCH' | 'PAYMENT' | 'HANDOVER_IN' | 'HANDOVER_OUT';
 export interface LedgerEntry {
-  type: 'LUNCH' | 'PAYMENT'; refId: number; date: string; title: string; note?: string; items: LedgerItem[];
+  type: EntryType; refId: number; date: string; title: string; note?: string; items: LedgerItem[];
   charge?: number; covered?: number; status?: ShareStatus; payment?: number; method?: PaymentMethod; balanceAfter: number;
+  handover?: HandoverInfo;
 }
 export interface Ledger { totals: Totals; entries: LedgerEntry[]; }
 export interface ColleagueLedger { colleague: Colleague; ledger: Ledger; }
@@ -64,6 +80,14 @@ export interface Payment {
 }
 export interface PaymentRequest { colleagueId: number; amount: number; paidOn?: string; method?: PaymentMethod; note?: string | null; }
 
+export interface HandoverPart { colleagueId: number; name: string; self: boolean; archived: boolean; amount: number; }
+export interface Handover {
+  id: number; fromColleagueId: number; fromName: string; handedOn: string; note?: string; total: number; parts: HandoverPart[];
+}
+export interface HandoverRequest {
+  fromColleagueId: number; handedOn?: string; note?: string | null; parts: { colleagueId: number; amount: number }[];
+}
+
 export type Relation = 'NONE' | 'FRIENDS' | 'REQUEST_SENT' | 'REQUEST_RECEIVED';
 export interface UserSearchResult { user: UserSummary; relation: Relation; requestId?: number; }
 export interface FriendRequest { id: number; user: UserSummary; createdAt: string; }
@@ -85,7 +109,11 @@ export interface Dashboard {
   outstanding: OutstandingColleague[]; recentLunches: LunchSummary[];
 }
 export interface Bucket { start: string; end: string; label: string; total: number; ownShare: number; lunchCount: number; collected: number; }
-export interface ColleagueSpend { colleagueId: number; name: string; self: boolean; total: number; lunchCount: number; }
+/** total = eaten + takenOver - handedOver, with handovers counted on their own date. */
+export interface ColleagueSpend {
+  colleagueId: number; name: string; self: boolean; total: number;
+  eaten: number; takenOver: number; handedOver: number; lunchCount: number;
+}
 export interface Report {
   period: Period; from: string; to: string; buckets: Bucket[];
   totals: { total: number; ownShare: number; collected: number; lunchCount: number };

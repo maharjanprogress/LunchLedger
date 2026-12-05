@@ -65,7 +65,7 @@
                   <ll-avatar [name]="o.name" [id]="o.colleagueId" [size]="32" />
                   <a class="who" [routerLink]="['/colleagues', o.colleagueId]">
                     <b>{{ o.name }}</b>
-                    <span>{{ plural(o.unpaidCount, 'unpaid lunch', 'unpaid lunches') }} · last lunch {{ o.lastLunchDate | day: 'rel' }}@if (o.linkedUser) { · sees this tab }</span>
+                    <span>{{ plural(o.unpaidCount, 'unpaid lunch', 'unpaid lunches') }}@if (o.lastLunchDate) { · last lunch {{ o.lastLunchDate | day: 'rel' }} }@if (o.linkedUser) { · sees this tab }</span>
                   </a>
                   <span class="amt fig">{{ o.balance | rs }}</span>
                   <button mat-icon-button (click)="recordPayment(o.colleagueId)" [matTooltip]="'Record payment from ' + o.name" [attr.aria-label]="'Record payment from ' + o.name">

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -14,12 +15,13 @@ import { Toast } from '../../core/toast.service';
 import { AvatarComponent } from '../../shared/avatar.component';
 import { openColleagueDialog } from '../../shared/colleague.dialog';
 import { EmptyComponent } from '../../shared/empty.component';
+import { handoverToast, openHandoverDialog } from '../../shared/handover.dialog';
 import { RsPipe } from '../../shared/pipes';
 import { StatusComponent } from '../../shared/status.component';
 
 @Component({
   standalone: true,
-  imports: [FormsModule, RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatSlideToggleModule, MatTooltipModule, AvatarComponent, EmptyComponent, StatusComponent, RsPipe],
+  imports: [FormsModule, RouterLink, MatButtonModule, MatIconModule, MatMenuModule, MatProgressSpinnerModule, MatSlideToggleModule, MatTooltipModule, AvatarComponent, EmptyComponent, StatusComponent, RsPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -38,6 +40,7 @@ import { StatusComponent } from '../../shared/status.component';
       @if (list()) {
         <section class="sheet ruled">
           @for (c of visible(); track c.id) {
+            <div class="row-wrap">
             <a class="ruled-row" [routerLink]="['/colleagues', c.id]" [class.archived]="c.archived">
               <ll-avatar [name]="c.name" [id]="c.id" [self]="c.self" [size]="32" />
               <span class="who">
@@ -59,6 +62,13 @@ import { StatusComponent } from '../../shared/status.component';
                 @else if (c.totals.totalOwed > 0) { <ll-status status="CLEAR" /> }
               </span>
             </a>
+            @if (!c.self && !c.archived && c.totals.balance > 0) {
+              <button mat-icon-button class="row-menu" [matMenuTriggerFor]="rowMenu" [attr.aria-label]="'More for ' + c.name"><mat-icon>more_vert</mat-icon></button>
+              <mat-menu #rowMenu="matMenu">
+                <button mat-menu-item (click)="handOver(c)"><mat-icon>handshake</mat-icon>Hand over {{ c.name }}’s tab</button>
+              </mat-menu>
+            }
+            </div>
           } @empty {
             @if (q()) { <ll-empty icon="search_off" [title]="'No one called “' + q() + '”'" /> }
           }
@@ -80,7 +90,13 @@ import { StatusComponent } from '../../shared/status.component';
     .search:focus-within { outline: 2px solid var(--ballpoint); outline-offset: -1px; border-color: transparent; }
     .search mat-icon { color: var(--ink-3); }
     .search input { border: 0; outline: 0; background: transparent; font: inherit; color: var(--ink); flex: 1; min-width: 0; }
-    .ruled-row { grid-template-columns: 32px minmax(0, 1fr) auto 110px; }
+    .ruled-row { grid-template-columns: 32px minmax(0, 1fr) auto 110px; padding-right: 60px; }
+    .row-wrap { position: relative; border-bottom: 1px solid var(--rule-soft); }
+    .row-wrap:last-child { border-bottom: 0; }
+    .row-wrap .ruled-row { border-bottom: 0; }
+    /* Sits beside the row link, not inside it, so the link stays one clean target. */
+    .row-menu { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+    .row-menu mat-icon { color: var(--ink-3); }
     .ruled-row.archived { opacity: .7; }
     .who b { display: flex !important; align-items: center; gap: 4px; }
     .mini { width: 16px; height: 16px; font-size: 16px; color: var(--ink-3); }
@@ -89,7 +105,7 @@ import { StatusComponent } from '../../shared/status.component';
     .cap { font-size: 12px; color: var(--ink-2); line-height: 1.2; }
     .amt.credit { color: var(--partial); }
     .hint-sheet { margin-top: 16px; }
-    @media (max-width: 560px) { .ruled-row { grid-template-columns: 32px minmax(0, 1fr) auto; } .st { display: none; } }
+    @media (max-width: 560px) { .ruled-row { grid-template-columns: 32px minmax(0, 1fr) auto; padding-right: 52px; } .st { display: none; } .row-menu { right: 2px; } }
   `,
 })
 export class ColleaguesPage {
@@ -122,9 +138,20 @@ export class ColleaguesPage {
     });
   }
 
+  handOver(c: Colleague): void {
+    openHandoverDialog(this.dialog, { fromColleagueId: c.id }).subscribe((h) => {
+      if (!h) return;
+      this.toast.ok(handoverToast(h));
+      this.load();
+    });
+  }
+
   protected context(c: Colleague): string {
     if (c.self) return c.totals.lastLunchDate ? `Last lunch ${relDay(c.totals.lastLunchDate)}` : 'Your own food goes here';
-    if (c.totals.unpaidCount > 0) return `${plural(c.totals.unpaidCount, 'unpaid lunch', 'unpaid lunches')} · last lunch ${relDay(c.totals.lastLunchDate)}`;
+    if (c.totals.unpaidCount > 0) {
+      const last = c.totals.lastLunchDate ? ` · last lunch ${relDay(c.totals.lastLunchDate)}` : '';
+      return `${plural(c.totals.unpaidCount, 'unpaid lunch', 'unpaid lunches')}${last}`;
+    }
     if (c.totals.lastLunchDate) return `Last lunch ${relDay(c.totals.lastLunchDate)}`;
     return c.notes || 'No lunches yet';
   }

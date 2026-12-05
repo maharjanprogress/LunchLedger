@@ -14,6 +14,7 @@ import { AvatarComponent } from '../../shared/avatar.component';
 import { openColleagueDialog } from '../../shared/colleague.dialog';
 import { confirm } from '../../shared/confirm.dialog';
 import { EmptyComponent } from '../../shared/empty.component';
+import { handoverToast, openHandoverDialog } from '../../shared/handover.dialog';
 import { LedgerComponent } from '../../shared/ledger.component';
 import { openPaymentDialog, paymentToast } from '../../shared/payment.dialog';
 import { RsPipe } from '../../shared/pipes';
@@ -49,6 +50,9 @@ import { RsPipe } from '../../shared/pipes';
           <div class="actions">
             @if (!c.self) {
               <button mat-flat-button (click)="pay()"><mat-icon>payments</mat-icon>Record payment</button>
+              @if (c.totals.balance > 0) {
+                <button mat-stroked-button (click)="handOver()"><mat-icon>handshake</mat-icon>Hand over tab</button>
+              }
             }
             <button mat-stroked-button (click)="edit()"><mat-icon>edit</mat-icon>Edit</button>
             @if (!c.self) {
@@ -79,18 +83,22 @@ import { RsPipe } from '../../shared/pipes';
         <dl class="strip">
           @if (c.self) {
             <div><dt>You've eaten</dt><dd>{{ c.totals.totalOwed | rs }}</dd></div>
+            @if (c.totals.takenOver > 0) { <div><dt>Others' tabs you covered</dt><dd>{{ c.totals.takenOver | rs }}</dd></div> }
             <div><dt>Last lunch</dt><dd>{{ lastLunch() }}</dd></div>
           } @else {
             <div><dt>Balance</dt><dd>{{ c.totals.balance | rs }}</dd></div>
             <div><dt>Eaten, all time</dt><dd>{{ c.totals.totalOwed | rs }}</dd></div>
+            @if (c.totals.takenOver > 0) { <div><dt>Took over</dt><dd>{{ c.totals.takenOver | rs }}</dd></div> }
+            @if (c.totals.handedOver > 0) { <div><dt>Taken over by others</dt><dd>{{ c.totals.handedOver | rs }}</dd></div> }
             <div><dt>Paid you</dt><dd>{{ c.totals.totalPaid | rs }}</dd></div>
-            <div><dt>Unpaid lunches</dt><dd>{{ c.totals.unpaidCount }}</dd></div>
+            <div><dt>Unpaid</dt><dd>{{ c.totals.unpaidCount }}</dd></div>
           }
         </dl>
 
         <section class="sheet">
           <div class="sheet-head"><h2>{{ c.self ? 'What you had' : 'Khata page' }}</h2><span class="small muted">{{ plural(d.ledger.entries.length, 'entry', 'entries') }}</span></div>
-          <ll-ledger [ledger]="d.ledger" [self]="c.self" [animateIds]="justSettled()" />
+          <ll-ledger [ledger]="d.ledger" [self]="c.self" [colleagueId]="c.id" [animateIds]="justSettled()"
+                     [manage]="true" (editHandover)="editHandover($event)" (deleteHandover)="deleteHandover($event)" />
         </section>
       } @else if (missing()) {
         <ll-empty icon="search_off" title="That colleague isn't in your khata" />
@@ -155,6 +163,40 @@ export class ColleagueDetailPage implements OnInit {
         this.toast.ok(fresh.length ? `${paymentToast(p)} ${plural(fresh.length, 'lunch', 'lunches')} crossed off.` : paymentToast(p));
       });
     });
+  }
+
+  handOver(): void {
+    openHandoverDialog(this.dialog, { fromColleagueId: this.data()!.colleague.id }).subscribe((h) => {
+      if (!h) return;
+      this.refresh.bump();
+      this.toast.ok(handoverToast(h));
+      this.load();
+    });
+  }
+
+  editHandover(id: number): void {
+    this.api.handover(id).subscribe({
+      next: (h) => openHandoverDialog(this.dialog, { fromColleagueId: h.fromColleagueId, handover: h }).subscribe((saved) => {
+        if (!saved) return;
+        this.refresh.bump();
+        this.toast.ok('Handover updated.');
+        this.load();
+      }),
+      error: (e) => this.toast.error(e),
+    });
+  }
+
+  deleteHandover(id: number): void {
+    const entry = this.data()?.ledger.entries.find((e) => e.handover?.handoverId === id);
+    const from = entry?.handover?.fromName ?? 'that colleague';
+    confirm(this.dialog, {
+      title: 'Delete this handover?',
+      message: `${rs(entry?.handover?.total ?? 0)} goes back onto ${from}’s tab, and off everyone who took a part.`,
+      confirm: 'Delete', danger: true,
+    }).subscribe((ok) => ok && this.api.deleteHandover(id).subscribe({
+      next: () => { this.refresh.bump(); this.toast.ok(`Handover deleted. ${from}’s tab is back as it was.`); this.load(); },
+      error: (e) => this.toast.error(e),
+    }));
   }
 
   edit(): void {

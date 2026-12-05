@@ -35,12 +35,14 @@ import { RsPipe } from '../../shared/pipes';
         <dl class="strip">
           <div><dt>You owe</dt><dd>{{ (d.tab.totals.balance > 0 ? d.tab.totals.balance : 0) | rs }}</dd></div>
           <div><dt>Eaten, all time</dt><dd>{{ d.tab.totals.totalOwed | rs }}</dd></div>
+          @if (d.tab.totals.takenOver > 0) { <div><dt>Others' tabs you took over</dt><dd>{{ d.tab.totals.takenOver | rs }}</dd></div> }
+          @if (d.tab.totals.handedOver > 0) { <div><dt>Covered by others</dt><dd>{{ d.tab.totals.handedOver | rs }}</dd></div> }
           <div><dt>You've paid</dt><dd>{{ d.tab.totals.totalPaid | rs }}</dd></div>
-          <div><dt>Unpaid lunches</dt><dd>{{ d.tab.totals.unpaidCount }}</dd></div>
+          <div><dt>Unpaid</dt><dd>{{ d.tab.totals.unpaidCount }}</dd></div>
         </dl>
         <section class="sheet">
           <div class="sheet-head"><h2>Their khata page for you</h2><span class="small muted">Read-only</span></div>
-          <ll-ledger [ledger]="d.ledger" [linkLunches]="false" />
+          <ll-ledger [ledger]="d.ledger" [linkLunches]="false" [colleagueId]="d.tab.tabId" [selfName]="d.tab.owner.fullName" />
         </section>
         <p class="hint">Paid them? Let {{ d.tab.owner.fullName.split(' ')[0] }} know so they can record it.</p>
       } @else if (missing()) {

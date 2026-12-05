@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
-  Colleague, ColleagueLedger, ColleagueRequest, Dashboard, FoodItem, FoodItemRequest, Friend, FriendRequests,
+  Colleague, ColleagueLedger, ColleagueRequest, Dashboard, FoodItem, FoodItemRequest, Friend, FriendRequests, Handover, HandoverRequest,
   LunchDetail, LunchRequest, LunchSummary, Payment, PaymentRequest, Period, Report, RestaurantDetail,
   RestaurantRequest, RestaurantSummary, TabDetail, TabsResponse, UserSearchResult,
 } from './models';
@@ -74,6 +74,12 @@ export class Api {
   acceptFriendRequest(id: number): Observable<void> { return this.http.post<void>(`/api/friends/requests/${id}/accept`, {}); }
   removeFriendRequest(id: number): Observable<void> { return this.http.delete<void>(`/api/friends/requests/${id}`); }
   unfriend(userId: number): Observable<void> { return this.http.delete<void>(`/api/friends/${userId}`); }
+
+  // Handovers (colleagues taking over part of someone's tab)
+  handover(id: number): Observable<Handover> { return this.http.get<Handover>(`/api/handovers/${id}`); }
+  createHandover(body: HandoverRequest): Observable<Handover> { return this.http.post<Handover>('/api/handovers', body); }
+  updateHandover(id: number, body: HandoverRequest): Observable<Handover> { return this.http.put<Handover>(`/api/handovers/${id}`, body); }
+  deleteHandover(id: number): Observable<void> { return this.http.delete<void>(`/api/handovers/${id}`); }
 
   // Tabs (what I owe others)
   tabs(): Observable<TabsResponse> { return this.http.get<TabsResponse>('/api/tabs'); }
