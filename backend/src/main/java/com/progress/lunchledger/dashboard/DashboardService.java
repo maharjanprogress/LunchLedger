@@ -4,6 +4,8 @@ import com.progress.lunchledger.colleague.Colleague;
 import com.progress.lunchledger.colleague.ColleagueRepository;
 import com.progress.lunchledger.common.ApiException;
 import com.progress.lunchledger.common.Money;
+import com.progress.lunchledger.handover.HandoverPartRepository;
+import com.progress.lunchledger.handover.HandoverRepository;
 import com.progress.lunchledger.dashboard.DashboardDtos.Bucket;
 import com.progress.lunchledger.dashboard.DashboardDtos.ColleagueSpend;
 import com.progress.lunchledger.dashboard.DashboardDtos.Dashboard;
@@ -28,6 +30,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -42,6 +45,8 @@ public class DashboardService {
     private final LunchShareRepository lunchShares;
     private final LunchRepository lunches;
     private final PaymentRepository payments;
+    private final HandoverRepository handovers;
+    private final HandoverPartRepository handoverParts;
     private final LedgerService ledger;
     private final LunchService lunchService;
     private final Clock clock;
@@ -75,7 +80,7 @@ public class DashboardService {
                 Money.of(lunchItems.totalAllTime(ownerId)),
                 Money.of(payments.totalAllTime(ownerId)),
                 Money.of(outstanding), Money.of(credit),
-                lunchShares.countUnpaid(ownerId), owing.size(),
+                lunchShares.countUnpaid(ownerId) + handoverParts.countUnpaid(ownerId), owing.size(),
                 Money.of(lunchItems.totalInRange(ownerId, today, today)),
                 Money.of(lunchItems.totalInRange(ownerId, weekStart, today)),
                 Money.of(lunchItems.totalInRange(ownerId, monthStart, today)),
@@ -96,6 +101,11 @@ public class DashboardService {
         Map<LocalDate, BigDecimal[]> spend = new HashMap<>();
         for (Object[] r : lunchItems.dailyTotals(ownerId, start, end)) {
             spend.put((LocalDate) r[0], new BigDecimal[]{(BigDecimal) r[1], (BigDecimal) r[2]});
+        }
+        for (Object[] r : handoverParts.selfTakenDaily(ownerId, start, end)) {
+            // Parts of others' tabs I took on myself count as my own spending, on the handover date.
+            BigDecimal[] s = spend.computeIfAbsent((LocalDate) r[0], d -> new BigDecimal[]{Money.ZERO, Money.ZERO});
+            s[1] = s[1].add((BigDecimal) r[1]);
         }
         Map<LocalDate, Long> counts = new HashMap<>();
         for (Object[] r : lunches.countByDate(ownerId, start, end)) {
@@ -132,12 +142,49 @@ public class DashboardService {
             sumCount += count;
         }
 
-        List<ColleagueSpend> byColleague = lunchItems.totalsByColleague(ownerId, start, end).stream()
-                .map(r -> new ColleagueSpend((Long) r[0], (String) r[1], (Boolean) r[2], Money.of((BigDecimal) r[3]),
-                        ((Number) r[4]).longValue()))
-                .toList();
+        List<ColleagueSpend> byColleague = byColleague(ownerId, start, end);
 
         return new Report(period, start, end, buckets,
                 new ReportTotals(Money.of(sumTotal), Money.of(sumOwn), Money.of(sumCollected), sumCount), byColleague);
+    }
+
+    /** Per person: what they ate, adjusted by tab handovers dated in the range. Largest first. */
+    private List<ColleagueSpend> byColleague(Long ownerId, LocalDate start, LocalDate end) {
+        record Acc(BigDecimal[] v, long[] lunches) {
+        }
+        Map<Long, String> names = new HashMap<>();
+        Map<Long, Boolean> self = new HashMap<>();
+        Map<Long, Acc> acc = new LinkedHashMap<>();
+        for (Object[] r : lunchItems.totalsByColleague(ownerId, start, end)) {
+            Long id = (Long) r[0];
+            names.put(id, (String) r[1]);
+            self.put(id, (Boolean) r[2]);
+            Acc a = acc.computeIfAbsent(id, k -> new Acc(new BigDecimal[]{Money.ZERO, Money.ZERO, Money.ZERO}, new long[1]));
+            a.v()[0] = a.v()[0].add((BigDecimal) r[3]);
+            a.lunches()[0] = ((Number) r[4]).longValue();
+        }
+        for (Object[] r : handoverParts.takenInRange(ownerId, start, end)) {
+            Acc a = acc.computeIfAbsent((Long) r[0], k -> new Acc(new BigDecimal[]{Money.ZERO, Money.ZERO, Money.ZERO}, new long[1]));
+            a.v()[1] = a.v()[1].add((BigDecimal) r[1]);
+        }
+        for (Object[] r : handovers.givenInRange(ownerId, start, end)) {
+            Acc a = acc.computeIfAbsent((Long) r[0], k -> new Acc(new BigDecimal[]{Money.ZERO, Money.ZERO, Money.ZERO}, new long[1]));
+            a.v()[2] = a.v()[2].add((BigDecimal) r[1]);
+        }
+        List<Long> unnamed = acc.keySet().stream().filter(id -> !names.containsKey(id)).toList();
+        if (!unnamed.isEmpty()) {
+            colleagues.findOwnedIn(ownerId, unnamed).forEach(c -> {
+                names.put(c.getId(), c.getName());
+                self.put(c.getId(), c.isSelf());
+            });
+        }
+        List<ColleagueSpend> out = new ArrayList<>();
+        acc.forEach((id, a) -> {
+            BigDecimal eaten = Money.of(a.v()[0]), taken = Money.of(a.v()[1]), given = Money.of(a.v()[2]);
+            out.add(new ColleagueSpend(id, names.get(id), Boolean.TRUE.equals(self.get(id)),
+                    Money.of(eaten.add(taken).subtract(given)), eaten, taken, given, a.lunches()[0]));
+        });
+        out.sort(Comparator.comparing(ColleagueSpend::total).reversed());
+        return out;
     }
 }
