@@ -68,7 +68,7 @@ cp .env.example .env          # leave RESEND_API_KEY blank to only log emails
 
 To run the backend without Kafka, set `MAIL_ENABLED=false` in `backend/.env`. Sign-up and password-reset codes are then written to the backend log (`Mail is disabled, so here is the … code for …`).
 
-Tests: `cd backend && ./mvnw test` covers FIFO payment allocation, lunch status rules, Sunday-start week bucketing, which friend-request email goes to whom, sign-up and password-reset codes (limits, wrong tries, expiry), and signing out other devices. `cd mail-service && ./mvnw test` covers rendering, Resend error handling, skipping expired codes, and the Kafka path (retries and dead letters) against an embedded broker.
+Tests: `cd backend && ./mvnw test` covers FIFO payment allocation, tab handovers (limits, who gets charged, what a handover paid off), lunch status rules, Sunday-start week bucketing, which friend-request email goes to whom, sign-up and password-reset codes (limits, wrong tries, expiry), and signing out other devices. `cd mail-service && ./mvnw test` covers rendering, Resend error handling, skipping expired codes, and the Kafka path (retries and dead letters) against an embedded broker.
 
 ## Email (Kafka + Resend)
 
