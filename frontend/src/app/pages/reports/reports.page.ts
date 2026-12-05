@@ -9,8 +9,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api.service';
-import { dateFromIso, isoFromPicker, plural, todayIso } from '../../core/format';
-import { Period, Report } from '../../core/models';
+import { dateFromIso, isoFromPicker, plural, rs, todayIso } from '../../core/format';
+import { ColleagueSpend, Period, Report } from '../../core/models';
 import { Toast } from '../../core/toast.service';
 import { AvatarComponent } from '../../shared/avatar.component';
 import { BarChartComponent } from '../../shared/bar-chart.component';
@@ -82,13 +82,16 @@ import { DayPipe, RsPipe } from '../../shared/pipes';
         </section>
 
         <section class="sheet">
-          <div class="sheet-head"><h2>Who ate what</h2><span class="small muted">same range</span></div>
+          <div class="sheet-head"><h2>Who ate what</h2><span class="small muted">same range · tab handovers counted on their date</span></div>
           @if (r.byColleague.length) {
             <ul class="people">
               @for (c of r.byColleague; track c.colleagueId) {
                 <li>
                   <ll-avatar [name]="c.name" [id]="c.colleagueId" [self]="c.self" [size]="28" />
-                  <a [routerLink]="['/colleagues', c.colleagueId]">{{ c.self ? 'Me' : c.name }}</a>
+                  <span class="name">
+                    <a [routerLink]="['/colleagues', c.colleagueId]">{{ c.self ? 'Me' : c.name }}</a>
+                    @if (c.takenOver > 0 || c.handedOver > 0) { <small>{{ handoverNote(c) }}</small> }
+                  </span>
                   <span class="bar" aria-hidden="true"><i [style.width.%]="share(c.total)"></i></span>
                   <span class="small muted num">{{ plural(c.lunchCount, 'lunch', 'lunches') }}</span>
                   <span class="amt">{{ c.total | rs }}</span>
@@ -118,7 +121,9 @@ import { DayPipe, RsPipe } from '../../shared/pipes';
     tr.zero td, tr.zero th { color: var(--ink-3); }
     .people { list-style: none; margin: 0; padding: 4px 0; }
     .people li { display: grid; grid-template-columns: 28px 160px minmax(0, 1fr) 90px 110px; gap: 14px; align-items: center; padding: 8px 20px; }
+    .people .name { display: grid; min-width: 0; }
     .people a { color: var(--ink); text-decoration: none; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .people small { font-size: 12px; line-height: 1.3; color: var(--ink-2); }
     .people a:hover { color: var(--ballpoint); text-decoration: underline; }
     .bar { height: 8px; background: var(--rule-soft); border-radius: 4px; overflow: hidden; }
     .bar i { display: block; height: 100%; background: var(--series-others); border-radius: 0 4px 4px 0; }
@@ -171,5 +176,13 @@ export class ReportsPage {
     });
   }
 
-  protected share(v: number): number { return (v / this.maxSpend()) * 100; }
+  protected share(v: number): number { return (Math.max(0, v) / this.maxSpend()) * 100; }
+
+  /** "+Rs. 50.00 took over" / "−Rs. 90.00 taken over": how handovers changed what they ate. */
+  protected handoverNote(c: ColleagueSpend): string {
+    const bits: string[] = [];
+    if (c.takenOver > 0) bits.push(`+${rs(c.takenOver)} took over`);
+    if (c.handedOver > 0) bits.push(`${rs(-c.handedOver)} taken over`);
+    return bits.join(' · ');
+  }
 }

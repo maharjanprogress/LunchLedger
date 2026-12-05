@@ -99,7 +99,8 @@ export class BarChartComponent implements AfterViewInit, OnDestroy {
   protected readonly plotBottom = computed(() => this.height() - 24);
 
   private readonly max = computed(() => {
-    const m = Math.max(0, ...this.buckets().map((b) => b.total));
+    // A day where I took over someone's tab can have more "Me" than total spend: the stack is the larger.
+    const m = Math.max(0, ...this.buckets().map((b) => Math.max(b.total, b.ownShare)));
     if (m <= 0) return 1000;
     const step = Math.pow(10, Math.floor(Math.log10(m)));
     return Math.ceil(m / step) * step;
