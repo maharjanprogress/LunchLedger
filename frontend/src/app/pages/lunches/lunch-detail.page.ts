@@ -6,8 +6,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api.service';
-import { plural } from '../../core/format';
-import { LunchDetail } from '../../core/models';
+import { plural, rs } from '../../core/format';
+import { LunchDetail, Participant, ShareStatus } from '../../core/models';
 import { RefreshService } from '../../core/refresh.service';
 import { Toast } from '../../core/toast.service';
 import { AvatarComponent } from '../../shared/avatar.component';
@@ -75,7 +75,8 @@ interface BillLine { key: string; name: string; fromMenu: boolean; unitPrice: nu
         } @else {
         <section class="sheet ruled">
           @for (p of l.participants; track p.colleagueId) {
-            <div class="person" [class.done]="p.status === 'PAID'">
+            @let st = netStatus(p);
+            <div class="person" [class.done]="st === 'PAID'">
               <ll-avatar [name]="p.name" [id]="p.colleagueId" [self]="p.self" [size]="32" />
               <div class="body">
                 <div class="top">
@@ -89,13 +90,37 @@ interface BillLine { key: string; name: string; fromMenu: boolean; unitPrice: nu
                     <li><span>{{ i.itemName }}@if (!i.foodItemId) { <em>custom</em> }</span><span class="num muted">{{ i.quantity }} × {{ i.unitPrice | rs }}</span><span class="num">{{ i.lineTotal | rs }}</span></li>
                   }
                 </ul>
-                @if (p.status === 'PAID') { <ll-chukta [showStamp]="false" /> }
+                @if (p.handedOver > 0) {
+                  <p class="ho"><mat-icon aria-hidden="true">move_down</mat-icon>{{ takenBy(l, p.colleagueId) }}
+                    · {{ p.self ? 'you pay' : 'pays' }} <b class="num">{{ p.amount - p.handedOver | rs }}</b></p>
+                }
+                @if (st === 'PAID') { <ll-chukta [showStamp]="false" /> }
                 </div>
                 <div class="st">
-                  @if (p.status === 'PARTIAL') { <ll-status status="PARTIAL" [label]="'Part paid · ' + (p.amount - p.paidAmount | rs) + ' left'" /> }
-                  @else if (p.status === 'PENDING') { <ll-status status="PENDING" /> }
-                  @else if (p.status === 'SELF') { <ll-status status="SELF" label="Your own food" /> }
-                  @else if (p.status === 'PAID') { <ll-stamp /><span class="sr-only">Paid</span> }
+                  @if (st === 'PARTIAL') { <ll-status status="PARTIAL" [label]="'Part paid · ' + (p.amount - p.paidAmount | rs) + ' left'" /> }
+                  @else if (st === 'PENDING') { <ll-status status="PENDING" /> }
+                  @else if (st === 'SELF') { <ll-status status="SELF" label="Your own food" /> }
+                  @else if (st === 'COVERED') { <ll-status status="PAID" label="All taken over" /> }
+                  @else if (st === 'PAID') { <ll-stamp /><span class="sr-only">Paid</span> }
+                </div>
+              </div>
+            </div>
+          }
+          @for (t of takers(l); track t.key) {
+            <div class="person taker" [class.done]="t.status === 'PAID'">
+              <ll-avatar [name]="t.name" [id]="t.colleagueId" [self]="t.self" [size]="32" />
+              <div class="body">
+                <div class="top">
+                  <a class="nm" [routerLink]="['/colleagues', t.colleagueId]">{{ t.self ? 'Me' : t.name }}</a>
+                  @if (t.archived) { <span class="tag">archived</span> }
+                  <span class="share amt">{{ t.amount | rs }}</span>
+                </div>
+                <p class="ho"><mat-icon aria-hidden="true">move_down</mat-icon>Took over part of {{ t.fromSelf ? 'my' : t.fromName + '’s' }} share</p>
+                <div class="st">
+                  @if (t.status === 'PARTIAL') { <ll-status status="PARTIAL" [label]="'Part paid · ' + (t.amount - t.paidAmount | rs) + ' left'" /> }
+                  @else if (t.status === 'PENDING') { <ll-status status="PENDING" /> }
+                  @else if (t.status === 'SELF') { <ll-status status="SELF" label="Now my own spending" /> }
+                  @else if (t.status === 'PAID') { <ll-stamp /><span class="sr-only">Paid</span> }
                 </div>
               </div>
             </div>
@@ -130,6 +155,9 @@ interface BillLine { key: string; name: string; fromMenu: boolean; unitPrice: nu
     .struck { position: relative; --chukta-left: 0px; --chukta-right: 0px; }
     .person.done .nm, .person.done .share, .person.done .lines { color: var(--ink-3); }
     .st ll-stamp { margin-top: 4px; }
+    .ho { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: var(--t-sm); color: var(--ink-2); }
+    .ho mat-icon { width: 16px; height: 16px; font-size: 16px; color: var(--ink-3); flex: none; }
+    .ho b { color: var(--ink); font-weight: 600; }
     .hint { color: var(--ink-3); font-size: var(--t-sm); margin-top: 12px; }
     /* Bill view: the quantity sits in the margin gutter, where the avatar goes in the person view. */
     .bill table { width: 100%; border-collapse: collapse; }
@@ -191,6 +219,29 @@ export class LunchDetailPage {
       .map((b) => ({ ...b, amount: Math.round(b.amount * 100) / 100 }))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) || a.unitPrice - b.unitPrice);
   });
+  /** A share's status over what is left after others took over part of it on this lunch. */
+  protected netStatus(p: Participant): ShareStatus | 'COVERED' {
+    if (p.self || !p.handedOver) return p.status;
+    const net = p.amount - p.handedOver;
+    if (net <= 0.004) return 'COVERED';
+    const paid = Math.max(0, p.paidAmount - p.handedOver);
+    return paid <= 0.004 ? 'PENDING' : paid + 0.004 >= net ? 'PAID' : 'PARTIAL';
+  }
+
+  /** "Babita Rs. 90.00, Me Rs. 20.00 took over Rs. 110.00" */
+  protected takenBy(l: LunchDetail, giverId: number): string {
+    const h = l.handovers.find((x) => x.fromColleagueId === giverId);
+    if (!h) return '';
+    return h.parts.map((t) => `${t.self ? 'Me' : t.name} ${rs(t.amount)}`).join(', ') + ` took over ${rs(h.total)}`;
+  }
+
+  /** Everyone who took over part of someone's share here, as their own rows. */
+  protected takers(l: LunchDetail) {
+    return l.handovers.flatMap((h) => h.parts.map((t) => ({
+      ...t, key: `${h.id}-${t.colleagueId}`, fromName: h.fromName, fromSelf: h.fromSelf,
+    })));
+  }
+
   protected billQuantity = computed(() => this.bill().reduce((n, b) => n + b.quantity, 0));
 
   ngOnInit(): void {

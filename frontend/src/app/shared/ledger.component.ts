@@ -5,7 +5,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { METHOD_SHORT, rs } from '../core/format';
-import { HandoverParty, Ledger, LedgerEntry } from '../core/models';
+import { HandoverInfo, HandoverParty, Ledger, LedgerEntry } from '../core/models';
 import { ChuktaComponent } from './chukta.component';
 import { DayPipe, RsPipe } from './pipes';
 import { StatusComponent } from './status.component';
@@ -42,13 +42,13 @@ import { EmptyComponent } from './empty.component';
                 @let h = e.handover;
                 @if (e.type === 'HANDOVER_IN') {
                 <span class="title">
-                  <mat-icon aria-hidden="true" class="ho">move_down</mat-icon>Took over {{ h.fromName }}’s tab
+                  <mat-icon aria-hidden="true" class="ho">move_down</mat-icon>@if (h.lunchId) { Took over part of {{ giverName(h) }}’s lunch } @else { Took over {{ giverName(h) }}’s tab }
                   @if (manage()) { <ng-container *ngTemplateOutlet="actions; context: { $implicit: e }" /> }
                 </span>
                 <span class="items wrap">{{ inText(e) }}</span>
                 @if (h.covers.length) {
                   <button type="button" class="more" (click)="toggle(e)" [attr.aria-expanded]="isOpen(e)">
-                    <mat-icon aria-hidden="true">{{ isOpen(e) ? 'expand_less' : 'expand_more' }}</mat-icon>What {{ h.fromName }} had
+                    <mat-icon aria-hidden="true">{{ isOpen(e) ? 'expand_less' : 'expand_more' }}</mat-icon>What {{ giverName(h) }} had
                   </button>
                   @if (isOpen(e)) {
                     <ul class="covers">
@@ -64,7 +64,7 @@ import { EmptyComponent } from './empty.component';
                 }
                 } @else {
                 <span class="title">
-                  <mat-icon aria-hidden="true" class="ho">move_up</mat-icon>Tab taken over
+                  <mat-icon aria-hidden="true" class="ho">move_up</mat-icon>{{ h.lunchId ? 'Part of lunch taken over' : 'Tab taken over' }}
                   @if (manage()) { <ng-container *ngTemplateOutlet="actions; context: { $implicit: e }" /> }
                 </span>
                 <span class="items wrap">{{ outText(h.parties) }}@if (e.note) { · {{ e.note }} }</span>
@@ -101,8 +101,14 @@ import { EmptyComponent } from './empty.component';
     <ng-template #actions let-e>
       <button mat-icon-button class="act" [matMenuTriggerFor]="m" aria-label="Handover actions"><mat-icon>more_horiz</mat-icon></button>
       <mat-menu #m="matMenu">
-        <button mat-menu-item (click)="editHandover.emit(e.handover.handoverId)"><mat-icon>edit</mat-icon>Edit handover</button>
-        <button mat-menu-item (click)="deleteHandover.emit(e.handover.handoverId)"><mat-icon>delete</mat-icon>Delete handover</button>
+        @if (e.handover.lunchId) {
+          <!-- Made on a lunch: it changes with that lunch. -->
+          <a mat-menu-item [routerLink]="['/lunches', e.handover.lunchId, 'edit']"><mat-icon>edit</mat-icon>Edit on the lunch</a>
+          <a mat-menu-item [routerLink]="['/lunches', e.handover.lunchId]"><mat-icon>receipt_long</mat-icon>Open the lunch</a>
+        } @else {
+          <button mat-menu-item (click)="editHandover.emit(e.handover.handoverId)"><mat-icon>edit</mat-icon>Edit handover</button>
+          <button mat-menu-item (click)="deleteHandover.emit(e.handover.handoverId)"><mat-icon>delete</mat-icon>Delete handover</button>
+        }
       </mat-menu>
     </ng-template>
   `,
@@ -167,6 +173,10 @@ export class LedgerComponent {
 
   protected itemsText(items: LedgerEntry['items']): string {
     return items.map((i) => (i.quantity > 1 ? `${i.name} ×${i.quantity}` : i.name)).join(', ');
+  }
+
+  protected giverName(h: HandoverInfo): string {
+    return h.fromSelf ? this.selfName() : h.fromName;
   }
 
   protected partyName(p: HandoverParty): string {

@@ -14,7 +14,7 @@ import { Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { Api } from '../../core/api.service';
 import { dateFromIso, isoFromPicker, plural, rs, todayIso } from '../../core/format';
-import { Colleague, FoodItem, LunchDetail, RestaurantDetail, RestaurantSummary } from '../../core/models';
+import { Colleague, FoodItem, LunchDetail, LunchHandoverRequest, RestaurantDetail, RestaurantSummary } from '../../core/models';
 import { RefreshService } from '../../core/refresh.service';
 import { Toast } from '../../core/toast.service';
 import { AvatarComponent } from '../../shared/avatar.component';
@@ -25,6 +25,8 @@ import { openRestaurantDialog } from '../restaurants/restaurant.dialog';
 
 interface Line { key: number; foodItemId: number | null; itemName: string; unitPrice: number; quantity: number; }
 interface Person { id: number; name: string; self: boolean; archived: boolean; regular: boolean; }
+/** One person taking over part of someone's share on this lunch. */
+interface Take { key: number; colleagueId: number | null; amount: number | null; }
 
 let keySeq = 1;
 
@@ -57,11 +59,14 @@ export class LunchEditorPage implements OnInit {
   protected people = signal<Person[]>([]);
   protected included = signal<number[]>([]);
   protected lines = signal<Record<number, Line[]>>({});
+  /** Per giver: who takes over how much of their share. */
+  protected takes = signal<Record<number, Take[]>>({});
   protected active = signal<number | null>(null);
   protected menuQuery = signal('');
   protected custom = { name: '', price: null as number | null, saveToMenu: true };
 
   private originalColleagues = new Set<number>();
+  private originalTakers = new Set<number>();
 
   protected activeMenu = computed<FoodItem[]>(() => {
     const q = this.menuQuery().trim().toLowerCase();
@@ -108,6 +113,14 @@ export class LunchEditorPage implements OnInit {
       map[p.colleagueId] = p.items.map((i) => ({ key: keySeq++, foodItemId: i.foodItemId ?? null, itemName: i.itemName, unitPrice: i.unitPrice, quantity: i.quantity }));
     }
     this.lines.set(map);
+    const takes: Record<number, Take[]> = {};
+    for (const h of l.handovers ?? []) {
+      takes[h.fromColleagueId] = h.parts.map((t) => {
+        this.originalTakers.add(t.colleagueId);
+        return { key: keySeq++, colleagueId: t.colleagueId, amount: t.amount };
+      });
+    }
+    this.takes.set(takes);
     this.included.set(l.participants.map((p) => p.colleagueId));
     this.active.set(l.participants[0]?.colleagueId ?? null);
     this.restaurantId.set(l.restaurantId);
@@ -161,6 +174,7 @@ export class LunchEditorPage implements OnInit {
     } else {
       this.included.update((l) => l.filter((x) => x !== id));
       this.lines.update((m) => { const n = { ...m }; delete n[id]; return n; });
+      this.takes.update((m) => { const n = { ...m }; delete n[id]; return n; });
       if (this.active() === id) this.active.set(this.included()[0] ?? null);
     }
   }
@@ -229,6 +243,65 @@ export class LunchEditorPage implements OnInit {
     this.lines.update((m) => ({ ...m, [pid]: (m[pid] ?? []).filter((l) => l.key !== key) }));
   }
 
+  takesOf(giverId: number): Take[] {
+    return this.takes()[giverId] ?? [];
+  }
+
+  handedOver(giverId: number): number {
+    return Math.round(this.takesOf(giverId).reduce((s, t) => s + (t.amount ?? 0), 0) * 100) / 100;
+  }
+
+  /** Anyone active (or already taking a part here) except the giver and people already picked in another row. */
+  takerOptions(giverId: number, key: number): Person[] {
+    const taken = new Set(this.takesOf(giverId).filter((t) => t.key !== key).map((t) => t.colleagueId));
+    return this.people()
+      .filter((p) => p.id !== giverId && !taken.has(p.id) && (!p.archived || this.originalTakers.has(p.id)))
+      .sort((a, b) => Number(b.self) - Number(a.self) || a.name.localeCompare(b.name));
+  }
+
+  addTake(giverId: number): void {
+    this.takes.update((m) => ({ ...m, [giverId]: [...(m[giverId] ?? []), { key: keySeq++, colleagueId: null, amount: null }] }));
+  }
+
+  removeTake(giverId: number, key: number): void {
+    this.takes.update((m) => ({ ...m, [giverId]: (m[giverId] ?? []).filter((t) => t.key !== key) }));
+  }
+
+  setTaker(giverId: number, key: number, value: string): void {
+    const id = Number(value);
+    this.takes.update((m) => ({ ...m, [giverId]: (m[giverId] ?? []).map((t) => (t.key === key ? { ...t, colleagueId: id || null } : t)) }));
+  }
+
+  setTakeAmount(giverId: number, key: number, value: string): void {
+    const amount = value === '' ? null : Math.max(0, Math.round(Number(value) * 100) / 100);
+    if (amount !== null && Number.isNaN(amount)) return;
+    this.takes.update((m) => ({ ...m, [giverId]: (m[giverId] ?? []).map((t) => (t.key === key ? { ...t, amount } : t)) }));
+  }
+
+  /** The giver and everyone taking a part pay the same; the giver keeps any leftover paisa. */
+  splitEvenly(giverId: number): void {
+    const rows = this.takesOf(giverId);
+    if (!rows.length) return;
+    const each = Math.floor((this.subtotal(giverId) * 100) / (rows.length + 1)) / 100;
+    this.takes.update((m) => ({ ...m, [giverId]: rows.map((t) => ({ ...t, amount: each })) }));
+  }
+
+  /** The handovers to send, or an error to show. Rows left completely empty are ignored. */
+  private handoverRequests(): { handovers: LunchHandoverRequest[] } | { error: string } {
+    const out: LunchHandoverRequest[] = [];
+    for (const p of this.includedPeople()) {
+      if (!this.personLines(p.id).length) continue;
+      const rows = this.takesOf(p.id).filter((t) => t.colleagueId !== null || t.amount !== null);
+      if (!rows.length) continue;
+      const whose = p.self ? 'your' : `${p.name}’s`;
+      if (rows.some((t) => t.colleagueId === null)) return { error: `Pick who takes over part of ${whose} share.` };
+      if (rows.some((t) => !t.amount || t.amount <= 0)) return { error: `Enter how much each person takes of ${whose} share.` };
+      if (this.handedOver(p.id) - this.subtotal(p.id) > 0.004) return { error: `That's more than ${whose} share.` };
+      out.push({ fromColleagueId: p.id, parts: rows.map((t) => ({ colleagueId: t.colleagueId!, amount: t.amount! })) });
+    }
+    return { handovers: out };
+  }
+
   save(): void {
     const rid = this.restaurantId();
     if (!rid) { this.toast.ok('Pick a restaurant first.'); return; }
@@ -236,7 +309,9 @@ export class LunchEditorPage implements OnInit {
       colleagueId: p.id, foodItemId: l.foodItemId, itemName: l.itemName, unitPrice: l.unitPrice, quantity: l.quantity,
     })));
     if (items.length === 0) { this.toast.ok('Add at least one item.'); return; }
-    const body = { restaurantId: rid, lunchDate: isoFromPicker(this.date()), note: this.note().trim() || null, items };
+    const ho = this.handoverRequests();
+    if ('error' in ho) { this.toast.ok(ho.error); return; }
+    const body = { restaurantId: rid, lunchDate: isoFromPicker(this.date()), note: this.note().trim() || null, items, handovers: ho.handovers };
     this.saving.set(true);
     const req = this.editing() ? this.api.updateLunch(+this.id()!, body) : this.api.createLunch(body);
     req.subscribe({

@@ -5,6 +5,8 @@ export interface UserSummary { id: number; username: string; fullName: string; a
 export interface Me {
   id: number; username: string; email: string; fullName: string; avatarUrl?: string;
   roles: string[]; hasPassword: boolean; linkedProviders: string[];
+  /** Email me when a friend records a lunch, payment or handover that involves me. */
+  activityEmails: boolean;
 }
 export interface AuthResponse { token: string; user: Me; }
 /** A 6-digit code was emailed (for a password reset: maybe; `email` is then left out). */
@@ -35,8 +37,9 @@ export interface LedgerItem { name: string; quantity: number; unitPrice: number;
 export interface HandoverParty { colleagueId: number; name: string; self: boolean; amount: number; }
 /** A charge on the giver's tab that a handover paid off. */
 export interface CoveredEntry { date: string; title: string; amount: number; items: LedgerItem[]; }
+/** `fromSelf`: the giver is the khata owner. `lunchId`: made on that lunch, so only the lunch editor changes it. */
 export interface HandoverInfo {
-  handoverId: number; fromColleagueId: number; fromName: string; total: number;
+  handoverId: number; fromColleagueId: number; fromName: string; fromSelf: boolean; lunchId?: number | null; total: number;
   parties: HandoverParty[]; covers: CoveredEntry[];
 }
 /** HANDOVER_IN: took on part of someone's tab (a charge). HANDOVER_OUT: others took on part of this tab (a credit). */
@@ -63,16 +66,25 @@ export interface LunchSummary {
   total: number; outstanding: number; itemCount: number; participantCount: number; status: LunchStatus;
 }
 export interface LunchLine { id?: number; foodItemId?: number | null; itemName: string; unitPrice: number; quantity: number; lineTotal: number; }
+/** `handedOver`: how much of `amount` others took over on this lunch; `paidAmount` includes it. */
 export interface Participant {
   colleagueId: number; name: string; self: boolean; archived: boolean;
-  amount: number; paidAmount: number; status: ShareStatus; items: LunchLine[];
+  amount: number; handedOver: number; paidAmount: number; status: ShareStatus; items: LunchLine[];
 }
+export interface LunchTaker {
+  colleagueId: number; name: string; self: boolean; archived: boolean; amount: number; paidAmount: number; status: ShareStatus;
+}
+/** Part of one person's share of a lunch that others took over on that lunch. */
+export interface LunchHandover { id: number; fromColleagueId: number; fromName: string; fromSelf: boolean; total: number; parts: LunchTaker[]; }
 export interface LunchDetail {
   id: number; lunchDate: string; restaurantId: number; restaurantName: string; note?: string;
-  total: number; outstanding: number; status: LunchStatus; participants: Participant[];
+  total: number; outstanding: number; status: LunchStatus; participants: Participant[]; handovers: LunchHandover[];
 }
 export interface LunchLineRequest { colleagueId: number; foodItemId?: number | null; itemName?: string; unitPrice?: number; quantity: number; }
-export interface LunchRequest { restaurantId: number; lunchDate: string; note?: string | null; items: LunchLineRequest[]; }
+export interface LunchHandoverRequest { fromColleagueId: number; parts: { colleagueId: number; amount: number }[]; }
+export interface LunchRequest {
+  restaurantId: number; lunchDate: string; note?: string | null; items: LunchLineRequest[]; handovers?: LunchHandoverRequest[];
+}
 
 export interface Payment {
   id: number; colleagueId: number; colleagueName: string; amount: number; paidOn: string;
@@ -83,6 +95,7 @@ export interface PaymentRequest { colleagueId: number; amount: number; paidOn?: 
 export interface HandoverPart { colleagueId: number; name: string; self: boolean; archived: boolean; amount: number; }
 export interface Handover {
   id: number; fromColleagueId: number; fromName: string; handedOn: string; note?: string; total: number; parts: HandoverPart[];
+  lunchId?: number | null;
 }
 export interface HandoverRequest {
   fromColleagueId: number; handedOn?: string; note?: string | null; parts: { colleagueId: number; amount: number }[];
