@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout.html :: email(${change == 'removed'} ? |You are no longer on the ${restaurant} lunch of ${lunchDate}.| : |${restaurant}, ${lunchDate}. Your part of this lunch: ${amount}.|, |You get this because ${actorName} keeps your lunch tab on LunchLedger.|, ~{::content})}">
+<body>
+<div th:fragment="content">
+    <p style="margin:0 0 12px;font-size:14px;line-height:22px;color:#4A5470;">Hi <span th:text="${recipientName}">Kapil Shrestha</span>,</p>
+    <p style="margin:0;padding:0 0 9px;font-size:16px;line-height:24px;font-weight:600;color:#1B2233;border-bottom:1px solid #ECEEF3;"
+       th:switch="${change}">
+        <th:block th:case="'added'"><span th:text="${actorName}">Asha Shrestha</span> added you to a lunch</th:block>
+        <th:block th:case="'updated'"><span th:text="${actorName}">Asha Shrestha</span> changed a lunch you were on</th:block>
+        <th:block th:case="'removed'"><span th:text="${actorName}">Asha Shrestha</span> took you off a lunch</th:block>
+        <th:block th:case="*"><span th:text="${actorName}">Asha Shrestha</span> recorded a lunch you were on</th:block>
+    </p>
+    <p style="margin:0;padding:8px 0 9px;font-size:14px;line-height:22px;color:#65708A;border-bottom:1px solid #ECEEF3;">
+        <span th:text="${restaurant}">Himalayan Java</span> · <span th:text="${lunchDate}">Sun, 6 Dec 2026</span>
+    </p>
+    <th:block th:if="${change == 'removed'}">
+        <p style="margin:0;padding:8px 0 9px;font-size:14px;line-height:22px;color:#4A5470;border-bottom:1px solid #ECEEF3;">
+            This lunch no longer counts toward what you owe. It was <span th:text="${previousAmount}">Rs. 90.00</span>.
+        </p>
+    </th:block>
+    <table th:unless="${change == 'removed'}" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+           style="font-size:14px;line-height:22px;color:#4A5470;">
+        <tr th:if="${foodAmount}">
+            <td style="padding:8px 0;border-bottom:1px solid #ECEEF3;">Your food</td>
+            <td align="right" style="padding:8px 0;border-bottom:1px solid #ECEEF3;white-space:nowrap;" th:text="${foodAmount}">Rs. 200.00</td>
+        </tr>
+        <tr th:if="${coveredBy}">
+            <td style="padding:8px 0;border-bottom:1px solid #ECEEF3;">Taken over by <span th:text="${coveredBy}">Babita Rs. 90.00</span></td>
+            <td align="right" style="padding:8px 0;border-bottom:1px solid #ECEEF3;white-space:nowrap;">− <span th:text="${coveredAmount}">Rs. 90.00</span></td>
+        </tr>
+        <tr th:if="${tookOverFrom}">
+            <td style="padding:8px 0;border-bottom:1px solid #ECEEF3;">You took over part of <span th:text="${tookOverFrom}">Kapil Rs. 90.00</span></td>
+            <td align="right" style="padding:8px 0;border-bottom:1px solid #ECEEF3;white-space:nowrap;">+ <span th:text="${tookOverAmount}">Rs. 90.00</span></td>
+        </tr>
+        <tr>
+            <td style="padding:8px 0;border-bottom:1px solid #ECEEF3;font-weight:600;color:#1B2233;">Your part of this lunch
+                <span th:if="${change == 'updated' and previousAmount != null}" style="font-weight:400;color:#65708A;">(was <span th:text="${previousAmount}">Rs. 110.00</span>)</span></td>
+            <td align="right" style="padding:8px 0;border-bottom:1px solid #ECEEF3;font-weight:600;color:#1B2233;white-space:nowrap;" th:text="${amount}">Rs. 110.00</td>
+        </tr>
+    </table>
+    <p th:replace="~{email/activity-parts.html :: balance}">In total you now owe …</p>
+    <table th:replace="~{email/activity-parts.html :: button}"></table>
+    <p th:replace="~{email/activity-parts.html :: optout}"></p>
+</div>
+</body>
+</html>

@@ -27,7 +27,47 @@ public enum EmailTemplate {
 
     /** The code that lets the account's owner set a new password. */
     PASSWORD_RESET("password-reset", Fields.RESET,
-            d -> d.get("code") + " is your LunchLedger password reset code");
+            d -> d.get("code") + " is your LunchLedger password reset code"),
+
+    /**
+     * To a linked friend when the person who keeps their tab records or edits a lunch they're on, or that
+     * moved part of someone's share to them. {@code change}: recorded, added, updated or removed.
+     */
+    LUNCH_ACTIVITY("lunch-activity", Fields.LUNCH, d -> switch (d.get("change")) {
+        case "added" -> d.get("actorName") + " added you to lunch at " + d.get("restaurant") + ": your part is " + d.get("amount");
+        case "updated" -> d.get("actorName") + " changed lunch at " + d.get("restaurant") + ": your part is now " + d.get("amount");
+        case "removed" -> d.get("actorName") + " took you off lunch at " + d.get("restaurant");
+        default -> d.get("actorName") + " recorded lunch at " + d.get("restaurant") + ": your part is " + d.get("amount");
+    }),
+
+    /** To a linked friend when a payment from them is recorded, changed or removed. */
+    PAYMENT_ACTIVITY("payment-activity", Fields.PAYMENT, d -> switch (d.get("change")) {
+        case "updated" -> d.get("actorName") + " changed your payment to " + d.get("amount");
+        case "deleted" -> d.get("actorName") + " removed your payment of " + d.get("amount");
+        default -> d.get("actorName") + " recorded your payment of " + d.get("amount");
+    }),
+
+    /**
+     * To a linked friend when part of their tab is handed over ({@code role} giver), or when they take over
+     * part of someone's ({@code role} taker). {@code change}: created, updated or deleted; a taker can also
+     * be added or removed by an edit.
+     */
+    HANDOVER_ACTIVITY("handover-activity", Fields.HANDOVER, d -> {
+        boolean giver = "giver".equals(d.get("role"));
+        String change = d.get("change");
+        if (giver) {
+            return switch (change) {
+                case "updated" -> d.get("actorName") + " changed who covers part of your tab";
+                case "deleted" -> d.get("actorName") + " undid a handover of " + d.get("amount") + " of your tab";
+                default -> d.get("actorName") + " handed over " + d.get("amount") + " of your tab";
+            };
+        }
+        return switch (change) {
+            case "updated" -> "Your part of " + d.get("giverName") + "'s tab is now " + d.get("amount");
+            case "removed", "deleted" -> "You no longer cover " + d.get("amount") + " of " + d.get("giverName") + "'s tab";
+            default -> "You took over " + d.get("amount") + " of " + d.get("giverName") + "'s tab";
+        };
+    });
 
     private final String key;
     private final List<String> requiredFields;
@@ -68,5 +108,27 @@ public enum EmailTemplate {
 
         static final List<String> RESET = List.of(
                 "recipientName", "username", "code", "expiresInMinutes", "expiresAt", "appUrl");
+
+        /**
+         * The actor keeps the recipient's tab. {@code balance} is what the recipient owes them now (or their
+         * credit), {@code balanceKind} owe, credit or settled. {@code actionUrl} opens the tab.
+         */
+        private static final List<String> ACTIVITY = List.of("recipientName", "actorId", "actorName", "change",
+                "amount", "balance", "balanceKind", "actionUrl", "settingsUrl", "appUrl");
+
+        /** Optional: previousAmount, foodAmount, coveredBy + coveredAmount, tookOverFrom + tookOverAmount. */
+        static final List<String> LUNCH = with(ACTIVITY, "restaurant", "lunchDate");
+
+        /** Optional: previousAmount. */
+        static final List<String> PAYMENT = with(ACTIVITY, "paidOn", "method");
+
+        /** Optional: previousAmount; takers (giver) or giverName (taker). */
+        static final List<String> HANDOVER = with(ACTIVITY, "role", "handedOn");
+
+        private static List<String> with(List<String> base, String... more) {
+            List<String> out = new java.util.ArrayList<>(base);
+            out.addAll(List.of(more));
+            return List.copyOf(out);
+        }
     }
 }

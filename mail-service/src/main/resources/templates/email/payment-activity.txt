@@ -1,0 +1,12 @@
+Hi [(${recipientName})],
+
+[# th:switch="${change}"][# th:case="'updated'"][(${actorName})] changed a payment from you[/][# th:case="'deleted'"][(${actorName})] removed a payment from you[/][# th:case="*"][(${actorName})] recorded a payment from you[/][/]: [(${amount})][# th:if="${previousAmount}"] (was [(${previousAmount})])[/], [(${paidOn})], [(${method})].
+
+[# th:switch="${balanceKind}"][# th:case="'owe'"]In total you now owe [(${actorName})] [(${balance})].[/][# th:case="'credit'"]You have [(${balance})] in credit with [(${actorName})]: you've paid more than you owe.[/][# th:case="*"]You're all settled with [(${actorName})]: you owe nothing.[/][/]
+
+Open your tab: [(${actionUrl})]
+
+--
+LunchLedger · [(${appHost})]
+You get this because [(${actorName})] keeps your lunch tab on LunchLedger.
+Turn these emails off in your profile: [(${settingsUrl})]

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout.html :: email(|Handover of ${amount}, ${handedOn}.|, |You get this because ${actorName} keeps your lunch tab on LunchLedger.|, ~{::content})}">
+<body>
+<div th:fragment="content">
+    <p style="margin:0 0 12px;font-size:14px;line-height:22px;color:#4A5470;">Hi <span th:text="${recipientName}">Babita Rai</span>,</p>
+
+    <th:block th:if="${role == 'giver'}">
+        <p style="margin:0;padding:0 0 9px;font-size:16px;line-height:24px;font-weight:600;color:#1B2233;border-bottom:1px solid #ECEEF3;"
+           th:switch="${change}">
+            <th:block th:case="'updated'"><span th:text="${actorName}">Asha Shrestha</span> changed who covers part of your tab</th:block>
+            <th:block th:case="'deleted'"><span th:text="${actorName}">Asha Shrestha</span> undid a handover of your tab</th:block>
+            <th:block th:case="*"><span th:text="${actorName}">Asha Shrestha</span> handed over part of your tab</th:block>
+        </p>
+        <p style="margin:0;padding:8px 0 9px;font-size:14px;line-height:22px;color:#65708A;border-bottom:1px solid #ECEEF3;">
+            Handover of <span th:text="${handedOn}">Sun, 6 Dec 2026</span>
+        </p>
+        <p style="margin:0;padding:8px 0 9px;font-size:14px;line-height:22px;color:#4A5470;border-bottom:1px solid #ECEEF3;"
+           th:switch="${change}">
+            <th:block th:case="'deleted'"><strong style="color:#1B2233;" th:text="${amount}">Rs. 90.00</strong> that
+                <span th:text="${takers}">Ram Rs. 50.00, Shyam Rs. 40.00</span> had taken over is back on your tab.</th:block>
+            <th:block th:case="*"><span th:text="${takers}">Ram Rs. 50.00, Shyam Rs. 40.00</span> now cover
+                <strong style="color:#1B2233;" th:text="${amount}">Rs. 90.00</strong> of your tab<th:block th:if="${previousAmount}"> (was
+                <span th:text="${previousAmount}">Rs. 60.00</span>)</th:block>.</th:block>
+        </p>
+    </th:block>
+
+    <th:block th:unless="${role == 'giver'}">
+        <p style="margin:0;padding:0 0 9px;font-size:16px;line-height:24px;font-weight:600;color:#1B2233;border-bottom:1px solid #ECEEF3;"
+           th:switch="${change}">
+            <th:block th:case="'updated'">Your part of <span th:text="${giverName}">Hari</span>'s tab changed</th:block>
+            <th:block th:case="'removed'">You no longer cover part of <span th:text="${giverName}">Hari</span>'s tab</th:block>
+            <th:block th:case="'deleted'">You no longer cover part of <span th:text="${giverName}">Hari</span>'s tab</th:block>
+            <th:block th:case="*">You took over part of <span th:text="${giverName}">Hari</span>'s tab</th:block>
+        </p>
+        <p style="margin:0;padding:8px 0 9px;font-size:14px;line-height:22px;color:#65708A;border-bottom:1px solid #ECEEF3;">
+            Recorded by <span th:text="${actorName}">Asha Shrestha</span> · handover of <span th:text="${handedOn}">Sun, 6 Dec 2026</span>
+        </p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+               style="font-size:14px;line-height:22px;color:#4A5470;">
+            <tr>
+                <td style="padding:8px 0;border-bottom:1px solid #ECEEF3;font-weight:600;color:#1B2233;">
+                    <th:block th:if="${change == 'removed' or change == 'deleted'}">Taken off your tab</th:block>
+                    <th:block th:unless="${change == 'removed' or change == 'deleted'}">Your part</th:block>
+                    <span th:if="${previousAmount}" style="font-weight:400;color:#65708A;">(was <span th:text="${previousAmount}">Rs. 40.00</span>)</span></td>
+                <td align="right" style="padding:8px 0;border-bottom:1px solid #ECEEF3;font-weight:600;color:#1B2233;white-space:nowrap;" th:text="${amount}">Rs. 50.00</td>
+            </tr>
+        </table>
+    </th:block>
+
+    <p th:replace="~{email/activity-parts.html :: balance}">In total you now owe …</p>
+    <table th:replace="~{email/activity-parts.html :: button}"></table>
+    <p th:replace="~{email/activity-parts.html :: optout}"></p>
+</div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+Hi [(${recipientName})],
+
+[# th:switch="${change}"][# th:case="'added'"][(${actorName})] added you to a lunch[/][# th:case="'updated'"][(${actorName})] changed a lunch you were on[/][# th:case="'removed'"][(${actorName})] took you off a lunch[/][# th:case="*"][(${actorName})] recorded a lunch you were on[/][/]: [(${restaurant})], [(${lunchDate})].
+[# th:if="${change == 'removed'}"]
+This lunch no longer counts toward what you owe. It was [(${previousAmount})].
+[/][# th:unless="${change == 'removed'}"]
+[# th:if="${foodAmount}"]Your food: [(${foodAmount})]
+[/][# th:if="${coveredBy}"]Taken over by [(${coveredBy})]: -[(${coveredAmount})]
+[/][# th:if="${tookOverFrom}"]You took over part of [(${tookOverFrom})]: +[(${tookOverAmount})]
+[/]Your part of this lunch: [(${amount})][# th:if="${change == 'updated' and previousAmount != null}"] (was [(${previousAmount})])[/]
+[/]
+[# th:switch="${balanceKind}"][# th:case="'owe'"]In total you now owe [(${actorName})] [(${balance})].[/][# th:case="'credit'"]You have [(${balance})] in credit with [(${actorName})]: you've paid more than you owe.[/][# th:case="*"]You're all settled with [(${actorName})]: you owe nothing.[/][/]
+
+Open your tab: [(${actionUrl})]
+
+--
+LunchLedger · [(${appHost})]
+You get this because [(${actorName})] keeps your lunch tab on LunchLedger.
+Turn these emails off in your profile: [(${settingsUrl})]

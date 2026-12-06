@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!--/*
+  Pieces shared by the activity emails (lunch, payment and handover): what the recipient owes now, the
+  button to their tab, and how to turn these emails off. They read actorName, balance, balanceKind,
+  actionUrl and settingsUrl from the email's values.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<!--/* "Their total": what the recipient owes the person who keeps their tab, after this change. */-->
+<p th:fragment="balance" th:switch="${balanceKind}"
+   style="margin:0;padding:12px 0 20px;font-size:14px;line-height:22px;color:#4A5470;">
+    <th:block th:case="'owe'">In total you now owe <span th:text="${actorName}">Asha Shrestha</span>
+        <strong style="color:#1B2233;" th:text="${balance}">Rs. 1,200.00</strong>.</th:block>
+    <th:block th:case="'credit'">You have <strong style="color:#1B2233;" th:text="${balance}">Rs. 50.00</strong>
+        in credit with <span th:text="${actorName}">Asha Shrestha</span>: you've paid more than you owe.</th:block>
+    <th:block th:case="*">You're all settled with <span th:text="${actorName}">Asha Shrestha</span>: you owe nothing.</th:block>
+</p>
+
+<table th:fragment="button" role="presentation" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+        <td bgcolor="#1D3C8F" style="background-color:#1D3C8F;border-radius:20px;">
+            <a th:href="${actionUrl}" href="#"
+               style="display:inline-block;padding:10px 24px;font-family:Mukta,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:20px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:20px;">Open your tab</a>
+        </td>
+    </tr>
+</table>
+
+<p th:fragment="optout" style="margin:0;padding:20px 0 0;font-size:12px;line-height:18px;color:#65708A;">
+    Don't want these emails? <a th:href="${settingsUrl}" href="#" style="color:#65708A;">Turn them off in your profile</a>.
+</p>
+
+</body>
+</html>

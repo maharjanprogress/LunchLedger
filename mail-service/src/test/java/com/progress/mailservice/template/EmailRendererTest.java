@@ -199,4 +199,170 @@ class EmailRendererTest {
         assertThat(EmailRenderer.initials("Ram Bahadur Thapa")).isEqualTo("RT");
         assertThat(EmailRenderer.initials("progress")).isEqualTo("PR");
     }
+
+    private static Map<String, String> activityData(String change) {
+        Map<String, String> d = new HashMap<>();
+        d.put("recipientName", "Kapil Shrestha");
+        d.put("actorId", "1");
+        d.put("actorName", "Progress Maharjan");
+        d.put("change", change);
+        d.put("amount", "Rs. 110.00");
+        d.put("balance", "Rs. 1,260.00");
+        d.put("balanceKind", "owe");
+        d.put("actionUrl", "https://lunch.progress.com.np/tabs/21");
+        d.put("settingsUrl", "https://lunch.progress.com.np/profile");
+        d.put("appUrl", "https://lunch.progress.com.np");
+        return d;
+    }
+
+    private static Map<String, String> lunchData(String change) {
+        Map<String, String> d = activityData(change);
+        d.put("restaurant", "Himalayan Java");
+        d.put("lunchDate", "Mon, 7 Dec 2026");
+        return d;
+    }
+
+    @Test
+    void rendersANewLunchWithPartOfTheShareTakenOver() {
+        Map<String, String> d = lunchData("recorded");
+        d.put("foodAmount", "Rs. 200.00");
+        d.put("coveredBy", "Babita Rs. 90.00");
+        d.put("coveredAmount", "Rs. 90.00");
+
+        RenderedEmail email = renderer.render(EmailTemplate.LUNCH_ACTIVITY, d);
+
+        assertThat(email.subject()).isEqualTo("Progress Maharjan recorded lunch at Himalayan Java: your part is Rs. 110.00");
+        assertThat(email.html())
+                .contains("<span>Progress Maharjan</span> recorded a lunch you were on")
+                .contains("<span>Himalayan Java</span> · <span>Mon, 7 Dec 2026</span>")
+                .contains(">Rs. 200.00</td>")
+                .contains("Taken over by <span>Babita Rs. 90.00</span>")
+                .contains(">Rs. 110.00</td>")
+                .contains("In total you now owe <span>Progress Maharjan</span>")
+                .contains(">Rs. 1,260.00</strong>")
+                .contains("href=\"https://lunch.progress.com.np/tabs/21\"")
+                .contains(">Open your tab</a>")
+                .contains("href=\"https://lunch.progress.com.np/profile\"")
+                .contains("You get this because Progress Maharjan keeps your lunch tab on LunchLedger.")
+                .contains("Himalayan Java, Mon, 7 Dec 2026. Your part of this lunch: Rs. 110.00.")
+                .contains(">PM</td>")
+                .doesNotContain("You took over part of", "(was ", " th:", "xmlns:th");
+        assertThat(email.text())
+                .startsWith("Hi Kapil Shrestha,")
+                .contains("Progress Maharjan recorded a lunch you were on: Himalayan Java, Mon, 7 Dec 2026.")
+                .contains("Your food: Rs. 200.00")
+                .contains("Taken over by Babita Rs. 90.00: -Rs. 90.00")
+                .contains("Your part of this lunch: Rs. 110.00")
+                .contains("In total you now owe Progress Maharjan Rs. 1,260.00.")
+                .contains("Open your tab: https://lunch.progress.com.np/tabs/21")
+                .contains("Turn these emails off in your profile: https://lunch.progress.com.np/profile")
+                .doesNotContain("You took over", "[#", "[/]");
+    }
+
+    @Test
+    void rendersALunchEditForSomeoneWhoTookOverAPart() {
+        Map<String, String> d = lunchData("updated");
+        d.put("amount", "Rs. 60.00");
+        d.put("previousAmount", "Rs. 90.00");
+        d.put("tookOverFrom", "Kapil Rs. 60.00");
+        d.put("tookOverAmount", "Rs. 60.00");
+        d.put("balanceKind", "credit");
+        d.put("balance", "Rs. 40.00");
+
+        RenderedEmail email = renderer.render(EmailTemplate.LUNCH_ACTIVITY, d);
+
+        assertThat(email.subject()).isEqualTo("Progress Maharjan changed lunch at Himalayan Java: your part is now Rs. 60.00");
+        assertThat(email.html())
+                .contains("changed a lunch you were on")
+                .contains("You took over part of <span>Kapil Rs. 60.00</span>")
+                .contains("(was <span>Rs. 90.00</span>)")
+                .contains("in credit with <span>Progress Maharjan</span>")
+                .doesNotContain("Your food", "Taken over by");
+        assertThat(email.text())
+                .contains("You took over part of Kapil Rs. 60.00: +Rs. 60.00")
+                .contains("Your part of this lunch: Rs. 60.00 (was Rs. 90.00)")
+                .contains("You have Rs. 40.00 in credit with Progress Maharjan");
+    }
+
+    @Test
+    void rendersBeingTakenOffALunch() {
+        Map<String, String> d = lunchData("removed");
+        d.put("amount", "Rs. 0.00");
+        d.put("previousAmount", "Rs. 90.00");
+        d.put("balanceKind", "settled");
+        d.put("balance", "Rs. 0.00");
+
+        RenderedEmail email = renderer.render(EmailTemplate.LUNCH_ACTIVITY, d);
+
+        assertThat(email.subject()).isEqualTo("Progress Maharjan took you off lunch at Himalayan Java");
+        assertThat(email.html())
+                .contains("took you off a lunch")
+                .contains("It was <span>Rs. 90.00</span>.")
+                .contains("You are no longer on the Himalayan Java lunch of Mon, 7 Dec 2026.")
+                .contains("all settled with <span>Progress Maharjan</span>")
+                .doesNotContain("Your part of this lunch");
+        assertThat(email.text())
+                .contains("This lunch no longer counts toward what you owe. It was Rs. 90.00.")
+                .doesNotContain("Your part of this lunch");
+    }
+
+    @Test
+    void rendersAPayment() {
+        Map<String, String> d = activityData("updated");
+        d.put("amount", "Rs. 500.00");
+        d.put("previousAmount", "Rs. 450.00");
+        d.put("paidOn", "Sat, 5 Dec 2026");
+        d.put("method", "bank transfer");
+
+        RenderedEmail email = renderer.render(EmailTemplate.PAYMENT_ACTIVITY, d);
+
+        assertThat(email.subject()).isEqualTo("Progress Maharjan changed your payment to Rs. 500.00");
+        assertThat(email.html())
+                .contains("changed a payment from you")
+                .contains("<span>Sat, 5 Dec 2026</span> · <span>bank transfer</span>")
+                .contains("(was <span>Rs. 450.00</span>)")
+                .contains(">Rs. 500.00</td>");
+        assertThat(email.text())
+                .contains("Progress Maharjan changed a payment from you: Rs. 500.00 (was Rs. 450.00), Sat, 5 Dec 2026, bank transfer.");
+
+        d.put("change", "recorded");
+        d.remove("previousAmount");
+        assertThat(renderer.render(EmailTemplate.PAYMENT_ACTIVITY, d).subject())
+                .isEqualTo("Progress Maharjan recorded your payment of Rs. 500.00");
+    }
+
+    @Test
+    void rendersAHandoverForTheGiverAndATaker() {
+        Map<String, String> g = activityData("created");
+        g.put("role", "giver");
+        g.put("handedOn", "Sun, 6 Dec 2026");
+        g.put("amount", "Rs. 90.00");
+        g.put("takers", "Ram Rs. 50.00, Shyam Rs. 40.00");
+
+        RenderedEmail giver = renderer.render(EmailTemplate.HANDOVER_ACTIVITY, g);
+        assertThat(giver.subject()).isEqualTo("Progress Maharjan handed over Rs. 90.00 of your tab");
+        assertThat(giver.html()).contains("<span>Ram Rs. 50.00, Shyam Rs. 40.00</span> now cover")
+                .doesNotContain("Your part");
+        assertThat(giver.text()).contains("Progress Maharjan handed over part of your tab: Ram Rs. 50.00, Shyam Rs. 40.00 now cover Rs. 90.00 of it.");
+
+        Map<String, String> t = activityData("removed");
+        t.put("role", "taker");
+        t.put("handedOn", "Sun, 6 Dec 2026");
+        t.put("amount", "Rs. 40.00");
+        t.put("giverName", "Hari");
+
+        RenderedEmail taker = renderer.render(EmailTemplate.HANDOVER_ACTIVITY, t);
+        assertThat(taker.subject()).isEqualTo("You no longer cover Rs. 40.00 of Hari's tab");
+        assertThat(taker.html()).contains("You no longer cover part of <span>Hari</span>'s tab")
+                .contains("Taken off your tab");
+        assertThat(taker.text()).contains("Progress Maharjan took Rs. 40.00 of Hari's tab off your tab.");
+    }
+
+    @Test
+    void activityEmailsNeedTheBalance() {
+        Map<String, String> d = lunchData("recorded");
+        d.remove("balance");
+        assertThatThrownBy(() -> renderer.render(EmailTemplate.LUNCH_ACTIVITY, d))
+                .isInstanceOf(InvalidMessageException.class).hasMessageContaining("balance");
+    }
 }

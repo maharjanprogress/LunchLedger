@@ -1,0 +1,13 @@
+Hi [(${recipientName})],
+
+[# th:if="${role == 'giver'}"][# th:switch="${change}"][# th:case="'updated'"][(${actorName})] changed who covers part of your tab: [(${takers})] now cover [(${amount})] of it[# th:if="${previousAmount}"] (was [(${previousAmount})])[/].[/][# th:case="'deleted'"][(${actorName})] undid a handover of your tab: [(${amount})] that [(${takers})] had taken over is back on your tab.[/][# th:case="*"][(${actorName})] handed over part of your tab: [(${takers})] now cover [(${amount})] of it.[/][/][/][# th:unless="${role == 'giver'}"][# th:switch="${change}"][# th:case="'updated'"][(${actorName})] changed your part of [(${giverName})]'s tab to [(${amount})][# th:if="${previousAmount}"] (was [(${previousAmount})])[/].[/][# th:case="'removed'"][(${actorName})] took [(${amount})] of [(${giverName})]'s tab off your tab.[/][# th:case="'deleted'"][(${actorName})] took [(${amount})] of [(${giverName})]'s tab off your tab.[/][# th:case="*"][(${actorName})] recorded that you took over [(${amount})] of [(${giverName})]'s tab.[/][/][/]
+Handover of [(${handedOn})].
+
+[# th:switch="${balanceKind}"][# th:case="'owe'"]In total you now owe [(${actorName})] [(${balance})].[/][# th:case="'credit'"]You have [(${balance})] in credit with [(${actorName})]: you've paid more than you owe.[/][# th:case="*"]You're all settled with [(${actorName})]: you owe nothing.[/][/]
+
+Open your tab: [(${actionUrl})]
+
+--
+LunchLedger · [(${appHost})]
+You get this because [(${actorName})] keeps your lunch tab on LunchLedger.
+Turn these emails off in your profile: [(${settingsUrl})]
