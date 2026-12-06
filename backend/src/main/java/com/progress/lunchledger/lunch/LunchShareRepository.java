@@ -29,18 +29,13 @@ public interface LunchShareRepository extends JpaRepository<LunchShare, Long> {
             """)
     List<Object[]> aggregatesByColleague(@Param("colleagueIds") Collection<Long> colleagueIds);
 
-    /** [lunchId, outstanding, unpaidCount, pendingCount, shareCount], over non-self shares only */
+    /** [lunchId, colleagueId, amount, paidAmount, status] of every share on these lunches */
     @Query("""
-            select s.lunch.id, sum(s.amount - s.paidAmount),
-                   sum(case when s.status in (com.progress.lunchledger.ledger.ShareStatus.PENDING,
-                                              com.progress.lunchledger.ledger.ShareStatus.PARTIAL) then 1 else 0 end),
-                   sum(case when s.status = com.progress.lunchledger.ledger.ShareStatus.PENDING then 1 else 0 end),
-                   count(s)
+            select s.lunch.id, s.colleague.id, s.amount, s.paidAmount, s.status
             from LunchShare s
-            where s.lunch.id in :lunchIds and s.status <> com.progress.lunchledger.ledger.ShareStatus.SELF
-            group by s.lunch.id
+            where s.lunch.id in :lunchIds
             """)
-    List<Object[]> outstandingByLunch(@Param("lunchIds") Collection<Long> lunchIds);
+    List<Object[]> moneyByLunch(@Param("lunchIds") Collection<Long> lunchIds);
 
     @Query("""
             select count(s) from LunchShare s

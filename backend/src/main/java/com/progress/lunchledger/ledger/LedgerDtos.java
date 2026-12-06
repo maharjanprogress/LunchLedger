@@ -41,10 +41,12 @@ public final class LedgerDtos {
     }
 
     /**
-     * @param covers for {@code HANDOVER_IN}: the giver's lunches the handover settled, oldest first
+     * @param fromSelf true when the giver is the owner ("Me"): only possible for a handover made on a lunch
+     * @param lunchId  set when the handover was made on that lunch; it is then changed only by editing the lunch
+     * @param covers   for {@code HANDOVER_IN}: the giver's lunches the handover settled, oldest first
      */
-    public record HandoverInfo(Long handoverId, Long fromColleagueId, String fromName, BigDecimal total,
-                               List<HandoverParty> parties, List<CoveredEntry> covers) {
+    public record HandoverInfo(Long handoverId, Long fromColleagueId, String fromName, boolean fromSelf, Long lunchId,
+                               BigDecimal total, List<HandoverParty> parties, List<CoveredEntry> covers) {
     }
 
     /**

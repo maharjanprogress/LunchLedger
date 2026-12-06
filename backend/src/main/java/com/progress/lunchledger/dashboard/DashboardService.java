@@ -107,6 +107,11 @@ public class DashboardService {
             BigDecimal[] s = spend.computeIfAbsent((LocalDate) r[0], d -> new BigDecimal[]{Money.ZERO, Money.ZERO});
             s[1] = s[1].add((BigDecimal) r[1]);
         }
+        for (Object[] r : handoverParts.selfGivenDaily(ownerId, start, end)) {
+            // Parts of my own food that others took over on a lunch stop being my own spending.
+            BigDecimal[] s = spend.computeIfAbsent((LocalDate) r[0], d -> new BigDecimal[]{Money.ZERO, Money.ZERO});
+            s[1] = s[1].subtract((BigDecimal) r[1]);
+        }
         Map<LocalDate, Long> counts = new HashMap<>();
         for (Object[] r : lunches.countByDate(ownerId, start, end)) {
             counts.put((LocalDate) r[0], ((Number) r[1]).longValue());

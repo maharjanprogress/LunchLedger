@@ -1,5 +1,7 @@
 package com.progress.lunchledger.handover;
 
+import com.progress.lunchledger.activity.ActivityEvents.Change;
+import com.progress.lunchledger.activity.ActivityEvents.HandoverChanged;
 import com.progress.lunchledger.colleague.Colleague;
 import com.progress.lunchledger.colleague.ColleagueRepository;
 import com.progress.lunchledger.common.ApiException;
@@ -11,6 +13,7 @@ import com.progress.lunchledger.ledger.LedgerService;
 import com.progress.lunchledger.ledger.ShareStatus;
 import com.progress.lunchledger.user.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +37,7 @@ public class HandoverService {
     private final UserRepository users;
     private final LedgerService ledger;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     @Transactional(readOnly = true)
     public HandoverResponse get(Long ownerId, Long id) {
@@ -51,29 +55,50 @@ public class HandoverService {
         handovers.save(h);
         handovers.flush();
         ledger.reallocate(affected(h, Set.of()));
+        events.publishEvent(new HandoverChanged(Change.CREATED, from.getId(), h.getHandedOn(), Map.of(), amounts(h)));
         return HandoverResponse.of(h);
     }
 
     @Transactional
     public HandoverResponse update(Long ownerId, Long id, HandoverRequest req) {
         Handover h = owned(ownerId, id);
+        requireStandalone(h);
         if (!h.getFromColleague().getId().equals(req.fromColleagueId())) {
             throw ApiException.badRequest("A handover can't move to another colleague's tab. Delete it and make a new one.");
         }
         Set<Long> before = h.getParts().stream().map(p -> p.getColleague().getId()).collect(Collectors.toSet());
+        Map<Long, BigDecimal> beforeAmounts = amounts(h);
         apply(ownerId, h, req, before, Money.of(h.total()));
         handovers.flush();
         ledger.reallocate(affected(h, before));
+        events.publishEvent(new HandoverChanged(Change.UPDATED, h.getFromColleague().getId(), h.getHandedOn(),
+                beforeAmounts, amounts(h)));
         return HandoverResponse.of(h);
     }
 
     @Transactional
     public void delete(Long ownerId, Long id) {
         Handover h = owned(ownerId, id);
+        requireStandalone(h);
         Set<Long> ids = affected(h, Set.of());
+        HandoverChanged event = new HandoverChanged(Change.DELETED, h.getFromColleague().getId(), h.getHandedOn(),
+                amounts(h), Map.of());
         handovers.delete(h);
         handovers.flush();
         ledger.reallocate(ids);
+        events.publishEvent(event);
+    }
+
+    /** A handover made on a lunch belongs to that lunch: only the lunch editor changes it. */
+    private static void requireStandalone(Handover h) {
+        if (h.getLunch() != null) {
+            throw ApiException.badRequest("This was handed over on a lunch. Edit that lunch to change it.");
+        }
+    }
+
+    /** Taker → amount. */
+    private static Map<Long, BigDecimal> amounts(Handover h) {
+        return h.getParts().stream().collect(Collectors.toMap(p -> p.getColleague().getId(), HandoverPart::getAmount));
     }
 
     /**

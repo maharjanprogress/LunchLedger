@@ -1,6 +1,7 @@
 package com.progress.lunchledger.lunch;
 
 import com.progress.lunchledger.common.Auditable;
+import com.progress.lunchledger.handover.Handover;
 import com.progress.lunchledger.restaurant.Restaurant;
 import com.progress.lunchledger.user.User;
 import jakarta.persistence.CascadeType;
@@ -52,4 +53,9 @@ public class Lunch extends Auditable {
 
     @OneToMany(mappedBy = "lunch", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LunchShare> shares = new ArrayList<>();
+
+    /** Parts of people's shares on this lunch that others took over; at most one per giver. */
+    @OneToMany(mappedBy = "lunch", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
+    private List<Handover> handovers = new ArrayList<>();
 }

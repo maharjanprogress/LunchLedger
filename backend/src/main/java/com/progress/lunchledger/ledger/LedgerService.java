@@ -83,9 +83,10 @@ public class LedgerService {
     }
 
     /**
-     * Re-applies every payment and handed-over amount of each colleague to what they owe, oldest first,
-     * and updates each lunch share's and taken-over part's paid amount and status. Called after any lunch,
-     * payment or handover change.
+     * Re-applies every payment and handed-over amount of each colleague to what they owe, and updates each
+     * lunch share's and taken-over part's paid amount and status. A part of a lunch share handed over on
+     * that lunch pays off that share; all other credit settles what is left, oldest first. Called after any
+     * lunch, payment or handover change.
      */
     @Transactional
     public void reallocate(Collection<Long> colleagueIds) {
@@ -95,12 +96,33 @@ public class LedgerService {
                 list.forEach(ch -> ch.settle(ch.amount(), ShareStatus.SELF));
                 continue;
             }
-            BigDecimal credit = Money.nz(payments.sumByColleague(c.getId())).add(Money.nz(handovers.sumGivenBy(c.getId())));
-            List<FifoAllocator.Allocation> alloc = FifoAllocator.allocate(list.stream().map(Charge::amount).toList(), credit);
+            List<Handover> given = handovers.findGivenBy(c.getId());
+            Map<Long, BigDecimal> aimed = lunchCredits(given);
+            BigDecimal credit = Money.nz(payments.sumByColleague(c.getId()));
+            for (Handover h : given) {
+                if (h.getLunch() == null) {
+                    credit = credit.add(h.total());
+                }
+            }
+            List<BigDecimal> preCovered = list.stream()
+                    .map(ch -> ch.share() == null ? BigDecimal.ZERO : aimed.getOrDefault(ch.share().getLunch().getId(), BigDecimal.ZERO))
+                    .toList();
+            List<FifoAllocator.Allocation> alloc = FifoAllocator.allocate(list.stream().map(Charge::amount).toList(), preCovered, credit);
             for (int i = 0; i < list.size(); i++) {
                 list.get(i).settle(alloc.get(i).paid(), alloc.get(i).status());
             }
         }
+    }
+
+    /** Per lunch id: how much of the giver's share on that lunch was handed over on the lunch itself. */
+    private static Map<Long, BigDecimal> lunchCredits(List<Handover> given) {
+        Map<Long, BigDecimal> out = new HashMap<>();
+        for (Handover h : given) {
+            if (h.getLunch() != null) {
+                out.merge(h.getLunch().getId(), h.total(), BigDecimal::add);
+            }
+        }
+        return out;
     }
 
     @Transactional(readOnly = true)
@@ -160,8 +182,7 @@ public class LedgerService {
                 Handover h = full.get(p.getHandover().getId());
                 Map<Long, List<CoveredEntry>> cover = coverByGiver.computeIfAbsent(h.getFromColleague().getId(), this::coverage);
                 rows.add(new Row(h.getHandedOn(), 1, h.getId(), new LedgerEntry(
-                        EntryType.HANDOVER_IN, h.getId(), h.getHandedOn(),
-                        "Took over " + h.getFromColleague().getName() + "'s tab", h.getNote(), List.of(),
+                        EntryType.HANDOVER_IN, h.getId(), h.getHandedOn(), takenTitle(h), h.getNote(), List.of(),
                         p.getAmount(), p.getPaidAmount(), p.getStatus(), null, null, null,
                         info(h, cover.getOrDefault(h.getId(), List.of())))));
             }
@@ -174,7 +195,8 @@ public class LedgerService {
         }
         for (Handover h : handovers.findGivenBy(c.getId())) {
             rows.add(new Row(h.getHandedOn(), 3, h.getId(), new LedgerEntry(
-                    EntryType.HANDOVER_OUT, h.getId(), h.getHandedOn(), "Tab handed over", h.getNote(), List.of(),
+                    EntryType.HANDOVER_OUT, h.getId(), h.getHandedOn(),
+                    h.getLunch() == null ? "Tab handed over" : "Part of lunch handed over", h.getNote(), List.of(),
                     null, null, null, Money.of(h.total()), null, null, info(h, List.of()))));
         }
         rows.sort(Comparator.comparing(Row::date).thenComparingInt(Row::order).thenComparing(Row::id));
@@ -203,32 +225,57 @@ public class LedgerService {
 
         record Credit(LocalDate date, int kind, long id, BigDecimal amount) {
         }
+        Map<Long, List<CoveredEntry>> out = new HashMap<>();
+        // Handovers made on a lunch pay off the giver's share of that lunch, before anything else.
+        BigDecimal[] left = charges.stream().map(Charge::amount).map(Money::of).toArray(BigDecimal[]::new);
         List<Credit> credits = new ArrayList<>();
         payments.findByColleague(giverId).forEach(p -> credits.add(new Credit(p.getPaidOn(), 0, p.getId(), p.getAmount())));
-        List<Handover> given = handovers.findGivenBy(giverId);
-        given.forEach(h -> credits.add(new Credit(h.getHandedOn(), 1, h.getId(), h.total())));
+        for (Handover h : handovers.findGivenBy(giverId)) {
+            if (h.getLunch() == null) {
+                credits.add(new Credit(h.getHandedOn(), 1, h.getId(), h.total()));
+                continue;
+            }
+            BigDecimal rest = Money.of(h.total());
+            List<CoveredEntry> covers = new ArrayList<>();
+            for (int i = 0; i < charges.size() && rest.signum() > 0; i++) {
+                Charge ch = charges.get(i);
+                if (ch.share() != null && ch.share().getLunch().getId().equals(h.getLunch().getId())) {
+                    BigDecimal take = rest.min(left[i]);
+                    if (take.signum() > 0) {
+                        covers.add(covered(ch, Money.of(take), itemsByLunch));
+                        left[i] = left[i].subtract(take);
+                        rest = rest.subtract(take);
+                    }
+                }
+            }
+            out.put(h.getId(), covers);
+        }
         credits.sort(Comparator.comparing(Credit::date).thenComparingInt(Credit::kind).thenComparingLong(Credit::id));
 
-        List<List<CreditAllocator.Slice>> slices = CreditAllocator.allocate(
-                charges.stream().map(Charge::amount).toList(), credits.stream().map(Credit::amount).toList());
+        List<List<CreditAllocator.Slice>> slices = CreditAllocator.allocate(List.of(left), credits.stream().map(Credit::amount).toList());
 
-        Map<Long, List<CoveredEntry>> out = new HashMap<>();
         for (int i = 0; i < credits.size(); i++) {
             Credit cr = credits.get(i);
             if (cr.kind() != 1) {
                 continue;
             }
-            out.put(cr.id(), slices.get(i).stream().map(sl -> {
-                Charge ch = charges.get(sl.charge());
-                if (ch.share() != null) {
-                    return new CoveredEntry(ch.date(), ch.share().getLunch().getRestaurant().getName(), sl.amount(),
-                            itemsByLunch.getOrDefault(ch.share().getLunch().getId(), List.of()));
-                }
-                return new CoveredEntry(ch.date(), "Took over " + ch.part().getHandover().getFromColleague().getName() + "'s tab",
-                        sl.amount(), List.of());
-            }).toList());
+            out.put(cr.id(), slices.get(i).stream().map(sl -> covered(charges.get(sl.charge()), sl.amount(), itemsByLunch)).toList());
         }
         return out;
+    }
+
+    private static CoveredEntry covered(Charge ch, BigDecimal amount, Map<Long, List<LedgerItem>> itemsByLunch) {
+        if (ch.share() != null) {
+            return new CoveredEntry(ch.date(), ch.share().getLunch().getRestaurant().getName(), amount,
+                    itemsByLunch.getOrDefault(ch.share().getLunch().getId(), List.of()));
+        }
+        return new CoveredEntry(ch.date(), takenTitle(ch.part().getHandover()), amount, List.of());
+    }
+
+    /** How a taker's ledger names a part they took over. */
+    private static String takenTitle(Handover h) {
+        String giver = h.getFromColleague().isSelf() ? h.getOwner().getFullName() : h.getFromColleague().getName();
+        return h.getLunch() == null ? "Took over " + giver + "'s tab" : "Took over part of " + giver + "'s lunch";
     }
 
     private static HandoverInfo info(Handover h, List<CoveredEntry> covers) {
@@ -237,6 +284,7 @@ public class LedgerService {
                         p.getAmount()))
                 .toList();
         return new HandoverInfo(h.getId(), h.getFromColleague().getId(), h.getFromColleague().getName(),
+                h.getFromColleague().isSelf(), h.getLunch() == null ? null : h.getLunch().getId(),
                 Money.of(h.total()), parties, covers);
     }
 

@@ -34,15 +34,17 @@ public final class HandoverDtos {
     public record PartResponse(Long colleagueId, String name, boolean self, boolean archived, BigDecimal amount) {
     }
 
+    /** {@code lunchId} is set for a handover made on a lunch, which only the lunch editor changes. */
     public record HandoverResponse(Long id, Long fromColleagueId, String fromName, LocalDate handedOn, String note,
-                                   BigDecimal total, List<PartResponse> parts) {
+                                   BigDecimal total, List<PartResponse> parts, Long lunchId) {
         static HandoverResponse of(Handover h) {
             List<PartResponse> parts = h.getParts().stream()
                     .map(p -> new PartResponse(p.getColleague().getId(), p.getColleague().getName(), p.getColleague().isSelf(),
                             p.getColleague().isArchived(), p.getAmount()))
                     .toList();
             return new HandoverResponse(h.getId(), h.getFromColleague().getId(), h.getFromColleague().getName(),
-                    h.getHandedOn(), h.getNote(), Money.of(h.total()), parts);
+                    h.getHandedOn(), h.getNote(), Money.of(h.total()), parts,
+                    h.getLunch() == null ? null : h.getLunch().getId());
         }
     }
 }

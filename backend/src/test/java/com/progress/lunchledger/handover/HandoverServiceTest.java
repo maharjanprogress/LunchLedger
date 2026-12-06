@@ -1,5 +1,7 @@
 package com.progress.lunchledger.handover;
 
+import com.progress.lunchledger.activity.ActivityEvents.Change;
+import com.progress.lunchledger.activity.ActivityEvents.HandoverChanged;
 import com.progress.lunchledger.colleague.Colleague;
 import com.progress.lunchledger.colleague.ColleagueRepository;
 import com.progress.lunchledger.common.ApiException;
@@ -9,15 +11,18 @@ import com.progress.lunchledger.handover.HandoverDtos.PartRequest;
 import com.progress.lunchledger.ledger.LedgerDtos.Totals;
 import com.progress.lunchledger.ledger.LedgerService;
 import com.progress.lunchledger.ledger.ShareStatus;
+import com.progress.lunchledger.lunch.Lunch;
 import com.progress.lunchledger.user.User;
 import com.progress.lunchledger.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -26,6 +31,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -53,6 +59,8 @@ class HandoverServiceTest {
     private UserRepository users;
     @Mock
     private LedgerService ledger;
+    @Mock
+    private ApplicationEventPublisher events;
 
     private HandoverService service;
 
@@ -80,7 +88,7 @@ class HandoverServiceTest {
     @BeforeEach
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atTime(12, 0).toInstant(ZoneOffset.ofHoursMinutes(5, 45)), ZoneId.of("Asia/Kathmandu"));
-        service = new HandoverService(handovers, colleagues, users, ledger, clock);
+        service = new HandoverService(handovers, colleagues, users, ledger, clock, events);
         when(users.getReferenceById(OWNER)).thenReturn(new User());
         for (Colleague c : List.of(me, hari, ram, shyam)) {
             when(colleagues.findOwned(c.getId(), OWNER)).thenReturn(Optional.of(c));
@@ -241,5 +249,55 @@ class HandoverServiceTest {
         service.delete(OWNER, 5L);
         verify(handovers).delete(h);
         verify(ledger).reallocate(Set.of(11L, 12L, 13L));
+        HandoverChanged e = published();
+        assertThat(e.change()).isEqualTo(Change.DELETED);
+        assertThat(e.before()).containsOnlyKeys(12L, 13L);
+        assertThat(e.after()).isEmpty();
+    }
+
+    private HandoverChanged published() {
+        ArgumentCaptor<Object> c = ArgumentCaptor.forClass(Object.class);
+        verify(events).publishEvent(c.capture());
+        return (HandoverChanged) c.getValue();
+    }
+
+    @Test
+    void creatingPublishesWhoTookWhat() {
+        service.create(OWNER, req(11L, part(ram, "50"), part(shyam, "40")));
+
+        HandoverChanged e = published();
+        assertThat(e.change()).isEqualTo(Change.CREATED);
+        assertThat(e.giverId()).isEqualTo(11L);
+        assertThat(e.before()).isEmpty();
+        assertThat(e.after()).isEqualTo(Map.of(12L, rs("50.00"), 13L, rs("40.00")));
+    }
+
+    @Test
+    void editingPublishesTheAmountsBeforeAndAfter() {
+        Handover h = existing();
+        when(handovers.findOwned(5L, OWNER)).thenReturn(Optional.of(h));
+        when(ledger.totalsFor(hari)).thenReturn(owing("0"));
+
+        service.update(OWNER, 5L, req(11L, part(ram, "50"), part(me, "40")));
+
+        HandoverChanged e = published();
+        assertThat(e.change()).isEqualTo(Change.UPDATED);
+        assertThat(e.before()).isEqualTo(Map.of(12L, rs("50"), 13L, rs("40")));
+        assertThat(e.after()).isEqualTo(Map.of(12L, rs("50.00"), 10L, rs("40.00")));
+    }
+
+    @Test
+    void aHandoverMadeOnALunchIsChangedOnlyThroughTheLunch() {
+        Handover h = existing();
+        Lunch lunch = new Lunch();
+        lunch.setId(3L);
+        h.setLunch(lunch);
+        when(handovers.findOwned(5L, OWNER)).thenReturn(Optional.of(h));
+
+        assertThatThrownBy(() -> service.update(OWNER, 5L, req(11L, part(ram, "10"))))
+                .isInstanceOf(ApiException.class).hasMessageContaining("Edit that lunch");
+        assertThatThrownBy(() -> service.delete(OWNER, 5L))
+                .isInstanceOf(ApiException.class).hasMessageContaining("Edit that lunch");
+        verify(handovers, never()).delete(any());
     }
 }

@@ -1,5 +1,6 @@
 package com.progress.lunchledger.lunch;
 
+import com.progress.lunchledger.handover.HandoverDtos.PartRequest;
 import com.progress.lunchledger.ledger.ShareStatus;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
@@ -23,7 +24,17 @@ public final class LunchDtos {
             @NotNull(message = "Pick a restaurant") Long restaurantId,
             @NotNull(message = "Pick a date") LocalDate lunchDate,
             @Size(max = 500) String note,
-            @NotEmpty(message = "Add at least one item") @Valid List<LunchLineRequest> items) {
+            @NotEmpty(message = "Add at least one item") @Valid List<LunchLineRequest> items,
+            @Size(max = 50) List<@Valid LunchHandoverRequest> handovers) {
+    }
+
+    /**
+     * Part of {@code fromColleagueId}'s share of this lunch taken over by others (or "Me"). The giver must
+     * have food on the lunch, and together the parts can't be more than their share.
+     */
+    public record LunchHandoverRequest(
+            @NotNull(message = "Pick whose share to hand over") Long fromColleagueId,
+            @NotEmpty(message = "Add at least one person to take it over") @Size(max = 50) List<@Valid PartRequest> parts) {
     }
 
     /**
@@ -51,13 +62,27 @@ public final class LunchDtos {
                                BigDecimal lineTotal) {
     }
 
+    /**
+     * @param amount     what their food came to
+     * @param handedOver how much of it others took over on this lunch; {@code paidAmount} includes it
+     */
     public record ParticipantResponse(Long colleagueId, String name, boolean self, boolean archived,
-                                      BigDecimal amount, BigDecimal paidAmount, ShareStatus status,
+                                      BigDecimal amount, BigDecimal handedOver, BigDecimal paidAmount, ShareStatus status,
                                       List<LineResponse> items) {
     }
 
+    /** A taker's part: {@code paidAmount}/{@code status} are how far the taker's own payments have reached it. */
+    public record TakerResponse(Long colleagueId, String name, boolean self, boolean archived, BigDecimal amount,
+                                BigDecimal paidAmount, ShareStatus status) {
+    }
+
+    public record LunchHandoverResponse(Long id, Long fromColleagueId, String fromName, boolean fromSelf,
+                                        BigDecimal total, List<TakerResponse> parts) {
+    }
+
+    /** {@code outstanding} and {@code status} also count the parts others took over on this lunch. */
     public record LunchDetail(Long id, LocalDate lunchDate, Long restaurantId, String restaurantName, String note,
                               BigDecimal total, BigDecimal outstanding, LunchStatus status,
-                              List<ParticipantResponse> participants) {
+                              List<ParticipantResponse> participants, List<LunchHandoverResponse> handovers) {
     }
 }

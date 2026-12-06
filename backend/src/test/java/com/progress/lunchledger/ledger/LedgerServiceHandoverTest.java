@@ -121,8 +121,6 @@ class LedgerServiceHandoverTest {
         when(handoverParts.findTakenBy(11L)).thenReturn(List.of());
         when(handoverParts.findTakenBy(12L)).thenReturn(List.of(ramPart));
         when(handoverParts.findTakenBy(13L)).thenReturn(List.of(shyamPart));
-        when(handovers.sumGivenBy(anyLong())).thenReturn(rs("0"));
-        when(handovers.sumGivenBy(11L)).thenReturn(rs("90"));
         when(handovers.findGivenBy(anyLong())).thenReturn(List.of());
         when(handovers.findGivenBy(11L)).thenReturn(List.of(handover));
         when(handovers.findWithParts(anyCollection())).thenReturn(List.of(handover));

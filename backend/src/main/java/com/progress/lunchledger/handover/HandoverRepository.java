@@ -4,7 +4,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -33,12 +32,6 @@ public interface HandoverRepository extends JpaRepository<Handover, Long> {
             where h.id in :ids
             """)
     List<Handover> findWithParts(@Param("ids") Collection<Long> ids);
-
-    @Query("""
-            select coalesce(sum(p.amount), 0) from HandoverPart p
-            where p.handover.fromColleague.id = :colleagueId
-            """)
-    BigDecimal sumGivenBy(@Param("colleagueId") Long colleagueId);
 
     /** [colleagueId, handedOverTotal] */
     @Query("""
