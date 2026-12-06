@@ -6,6 +6,8 @@ Stop calculating and remembering shared lunch expenses by hand. You pay for lunc
 - **Restaurants & menus**: save each place's items and prices once, then tap them at the table. Lunches snapshot names and prices, so changing the menu never rewrites history. Custom one-off items and quantities are supported.
 - **Expense tracking**: each person's share is calculated automatically, with per-colleague history and daily totals.
 - **Payments**: record cash, wallet (eSewa/Khalti…) or bank payments. Payments settle each colleague's **oldest lunches first**, and every lunch share becomes *Unpaid*, *Part paid* or *Paid* automatically. Overpayment becomes credit.
+- **Tab handovers**: move part of someone's balance onto other colleagues (or yourself), from their colleague page. While recording a lunch you can also hand over part of one person's share right in their card: Kapil's Rs. 200 dish, Babita takes Rs. 90, so Kapil pays Rs. 110 and Babita Rs. 90. A handover made on a lunch pays off that lunch's share (not the oldest one), is dated the lunch date, and is changed only by editing the lunch. Your own food can be handed over this way too.
+- **Activity emails**: a colleague linked to a friend's account gets an email when you record a lunch they're on, edit one so their part changes, record/change/remove a payment from them, or make/change/undo a handover that involves them. Each email gives their part and what they owe you in total now. They can turn these off under Profile.
 - **Friends & My tabs**: find other users by username or email and send a friend request. Link an accepted friend to one of your colleague entries, and they get a read-only **My tabs** view of what they owe you. Both people get an email when a request is sent and when it's accepted.
 - **Accounts**: sign up with a username, email and password, confirmed by a 6-digit code sent to the email (the account is only created once the code is entered), or with Google/GitHub. Forgot your password? Enter your username or email and set a new one with an emailed code.
 - **Dashboard & reports**: total spent, outstanding, pending payments, today/week/month totals, who owes what, and daily/weekly (Sunday-start)/monthly summaries.
@@ -68,7 +70,7 @@ cp .env.example .env          # leave RESEND_API_KEY blank to only log emails
 
 To run the backend without Kafka, set `MAIL_ENABLED=false` in `backend/.env`. Sign-up and password-reset codes are then written to the backend log (`Mail is disabled, so here is the … code for …`).
 
-Tests: `cd backend && ./mvnw test` covers FIFO payment allocation, tab handovers (limits, who gets charged, what a handover paid off), lunch status rules, Sunday-start week bucketing, which friend-request email goes to whom, sign-up and password-reset codes (limits, wrong tries, expiry), and signing out other devices. `cd mail-service && ./mvnw test` covers rendering, Resend error handling, skipping expired codes, and the Kafka path (retries and dead letters) against an embedded broker.
+Tests: `cd backend && ./mvnw test` covers FIFO payment allocation, tab handovers (limits, who gets charged, what a handover paid off), lunch status rules, Sunday-start week bucketing, which friend-request email goes to whom, sign-up and password-reset codes (limits, wrong tries, expiry), signing out other devices, handovers made on a lunch (limits, which share they pay off, Me as the giver), and who gets which activity email. `cd mail-service && ./mvnw test` covers rendering (including the lunch, payment and handover emails), Resend error handling, skipping expired codes, and the Kafka path (retries and dead letters) against an embedded broker.
 
 ## Email (Kafka + Resend)
 
@@ -80,6 +82,7 @@ backend ──(after commit)──▶ Kafka topic email.send ──▶ mail-serv
 ```
 
 - **What is sent:** a friend request emails the person who received it (`friend-request-received`). An acceptance emails the person who sent the request (`friend-request-accepted`). This includes the case where sending a request back accepts the pending one automatically. Declines, cancellations and unfriending send nothing.
+- **Activity emails** (`lunch-activity`, `payment-activity`, `handover-activity`) go to colleagues linked to an account whose owner has *Activity emails* on (Profile, stored as `users.activity_emails`), never to "Me". A new lunch emails everyone on it or taking part of it; an edit only those whose part changed (including people added or taken off); a deleted lunch emails nobody. Payments email the payer when recorded, when amount/date/method change, or when removed. A handover from a colleague's page emails the giver and each taker whose part changed. Services publish an event inside their transaction (`activity/ActivityEvents`); `activity/ActivityEmailListener` picks it up on a background thread after commit and `activity/ActivityEmails` reads the committed state, works out each person's part and balance, and queues the emails. Saving never waits for any of this.
 - **Codes:** sign-up sends `email-verification`, forgot password sends `password-reset`. The code is in the subject. These are not fire-and-forget: the backend waits up to 5 seconds for Kafka to take the email and, if it can't, rolls back and answers `503 We couldn't send the email right now`. Each carries `expiresAt`; the mail service skips one whose code has expired (e.g. after an outage or its retries).
 - **Backend:** `friend/FriendEmails` picks the template and its values; `notification/KafkaEmailForwarder` publishes the JSON only after the transaction commits, on a background thread. If Kafka is down the request still succeeds: the producer holds the email for up to 30 seconds, then logs `Could not queue … email` and drops it.
 - **Message** (`EmailMessage`, a copy in each project): `{"id", "template", "to", "data": {…}, "createdAt"}`, keyed by recipient. `id` is a UUID and doubles as Resend's `Idempotency-Key`, so a redelivered message is never sent twice.
@@ -150,10 +153,11 @@ All endpoints are under `/api` and require `Authorization: Bearer <jwt>`, except
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST auth/register` (emails a code), `POST auth/register/resend`, `POST auth/register/verify` (creates the account), `POST auth/login`, `POST auth/password/forgot`, `POST auth/password/reset`, `GET auth/providers`, `GET/PUT auth/me`, `POST auth/me/password` |
+| Auth | `POST auth/register` (emails a code), `POST auth/register/resend`, `POST auth/register/verify` (creates the account), `POST auth/login`, `POST auth/password/forgot`, `POST auth/password/reset`, `GET auth/providers`, `GET/PUT auth/me`, `PUT auth/me/emails` (`{"activityEmails": bool}`), `POST auth/me/password` |
 | Colleagues | `GET/POST colleagues`, `GET/PUT/DELETE colleagues/{id}` (DELETE archives), `POST colleagues/{id}/restore`, `PUT/DELETE colleagues/{id}/link` |
 | Restaurants | `GET/POST restaurants`, `GET/PUT/DELETE restaurants/{id}`, `POST restaurants/{id}/items`, `PUT/DELETE restaurants/{id}/items/{itemId}` |
-| Lunches | `GET lunches?from&to&restaurantId`, `POST lunches`, `GET/PUT/DELETE lunches/{id}` |
+| Lunches | `GET lunches?from&to&restaurantId`, `POST lunches`, `GET/PUT/DELETE lunches/{id}` (the body's `handovers: [{fromColleagueId, parts: [{colleagueId, amount}]}]` replaces the lunch's handovers) |
+| Handovers | `POST handovers`, `GET/PUT/DELETE handovers/{id}` (PUT/DELETE refuse a handover made on a lunch) |
 | Payments | `GET payments?from&to&colleagueId`, `POST payments`, `PUT/DELETE payments/{id}` |
 | Friends | `GET users/search?q`, `GET friends`, `DELETE friends/{userId}`, `GET/POST friends/requests`, `POST friends/requests/{id}/accept`, `DELETE friends/requests/{id}` |
 | Tabs | `GET tabs`, `GET tabs/{id}` (read-only view of entries linked to you) |
