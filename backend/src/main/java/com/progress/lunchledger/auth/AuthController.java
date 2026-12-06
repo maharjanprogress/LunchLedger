@@ -3,6 +3,7 @@ package com.progress.lunchledger.auth;
 import com.progress.lunchledger.auth.AuthDtos.AuthResponse;
 import com.progress.lunchledger.auth.AuthDtos.ChangePasswordRequest;
 import com.progress.lunchledger.auth.AuthDtos.CodeSentResponse;
+import com.progress.lunchledger.auth.AuthDtos.EmailPreferencesRequest;
 import com.progress.lunchledger.auth.AuthDtos.ForgotPasswordRequest;
 import com.progress.lunchledger.auth.AuthDtos.LoginRequest;
 import com.progress.lunchledger.auth.AuthDtos.MeResponse;
@@ -91,6 +92,11 @@ public class AuthController {
     @PutMapping("/me")
     public MeResponse updateMe(@Valid @RequestBody UpdateProfileRequest req) {
         return accounts.updateProfile(currentUser.id(), req);
+    }
+
+    @PutMapping("/me/emails")
+    public MeResponse updateEmailPreferences(@Valid @RequestBody EmailPreferencesRequest req) {
+        return accounts.updateEmailPreferences(currentUser.id(), req);
     }
 
     /** Other devices are signed out; this one gets a fresh token. */

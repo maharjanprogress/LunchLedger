@@ -1,5 +1,7 @@
 package com.progress.lunchledger.payment;
 
+import com.progress.lunchledger.activity.ActivityEvents.Change;
+import com.progress.lunchledger.activity.ActivityEvents.PaymentChanged;
 import com.progress.lunchledger.colleague.Colleague;
 import com.progress.lunchledger.colleague.ColleagueRepository;
 import com.progress.lunchledger.common.ApiException;
@@ -10,9 +12,11 @@ import com.progress.lunchledger.payment.PaymentDtos.PaymentRequest;
 import com.progress.lunchledger.payment.PaymentDtos.PaymentResponse;
 import com.progress.lunchledger.user.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -28,6 +32,7 @@ public class PaymentService {
     private final UserRepository users;
     private final LedgerService ledger;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     @Transactional(readOnly = true)
     public List<PaymentResponse> list(Long ownerId, LocalDate from, LocalDate to, Long colleagueId) {
@@ -46,17 +51,32 @@ public class PaymentService {
         payments.save(p);
         payments.flush();
         ledger.reallocate(Set.of(p.getColleague().getId()));
+        events.publishEvent(new PaymentChanged(Change.CREATED, p.getColleague().getId(), p.getAmount(), null,
+                p.getPaidOn(), p.getMethod()));
         return PaymentResponse.of(p);
     }
 
     @Transactional
     public PaymentResponse update(Long ownerId, Long id, PaymentRequest req) {
         Payment p = owned(ownerId, id);
-        Set<Long> affected = new HashSet<>(Set.of(p.getColleague().getId()));
+        Long beforeColleague = p.getColleague().getId();
+        BigDecimal beforeAmount = p.getAmount();
+        LocalDate beforeDate = p.getPaidOn();
+        PaymentMethod beforeMethod = p.getMethod();
+        Set<Long> affected = new HashSet<>(Set.of(beforeColleague));
         apply(ownerId, p, req);
         affected.add(p.getColleague().getId());
         payments.flush();
         ledger.reallocate(affected);
+        if (!beforeColleague.equals(p.getColleague().getId())) {
+            events.publishEvent(new PaymentChanged(Change.DELETED, beforeColleague, beforeAmount, null, beforeDate, beforeMethod));
+            events.publishEvent(new PaymentChanged(Change.CREATED, p.getColleague().getId(), p.getAmount(), null,
+                    p.getPaidOn(), p.getMethod()));
+        } else if (beforeAmount.compareTo(p.getAmount()) != 0 || !beforeDate.equals(p.getPaidOn()) || beforeMethod != p.getMethod()) {
+            // A note-only edit changes nothing the payer cares about.
+            events.publishEvent(new PaymentChanged(Change.UPDATED, beforeColleague, p.getAmount(), beforeAmount,
+                    p.getPaidOn(), p.getMethod()));
+        }
         return PaymentResponse.of(p);
     }
 
@@ -64,9 +84,11 @@ public class PaymentService {
     public void delete(Long ownerId, Long id) {
         Payment p = owned(ownerId, id);
         Long colleagueId = p.getColleague().getId();
+        PaymentChanged event = new PaymentChanged(Change.DELETED, colleagueId, p.getAmount(), null, p.getPaidOn(), p.getMethod());
         payments.delete(p);
         payments.flush();
         ledger.reallocate(Set.of(colleagueId));
+        events.publishEvent(event);
     }
 
     private void apply(Long ownerId, Payment p, PaymentRequest req) {

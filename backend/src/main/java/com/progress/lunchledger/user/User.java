@@ -43,6 +43,10 @@ public class User extends Auditable {
     @Column(name = "avatar_url", length = 1024)
     private String avatarUrl;
 
+    /** Whether friends' lunches, payments and handovers that involve this user are emailed to them. */
+    @Column(name = "activity_emails", nullable = false)
+    private boolean activityEmails = true;
+
     /** Part of every token; bumping it signs the user out everywhere (see JwtService). */
     @Column(name = "token_version", nullable = false)
     private int tokenVersion;

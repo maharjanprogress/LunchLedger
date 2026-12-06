@@ -2,6 +2,7 @@ package com.progress.lunchledger.auth;
 
 import com.progress.lunchledger.auth.AuthDtos.ChangePasswordRequest;
 import com.progress.lunchledger.auth.AuthDtos.LoginRequest;
+import com.progress.lunchledger.auth.AuthDtos.EmailPreferencesRequest;
 import com.progress.lunchledger.auth.AuthDtos.MeResponse;
 import com.progress.lunchledger.auth.AuthDtos.UpdateProfileRequest;
 import com.progress.lunchledger.colleague.Colleague;
@@ -113,6 +114,13 @@ public class AccountService {
         return toMe(u);
     }
 
+    @Transactional
+    public MeResponse updateEmailPreferences(Long userId, EmailPreferencesRequest req) {
+        User u = get(userId);
+        u.setActivityEmails(req.activityEmails());
+        return toMe(u);
+    }
+
     /** Sets the new password and signs out every other device; the caller issues this device a new token. */
     @Transactional
     public User changePassword(Long userId, ChangePasswordRequest req) {
@@ -150,7 +158,8 @@ public class AccountService {
         return new MeResponse(u.getId(), u.getUsername(), u.getEmail(), u.getFullName(), u.getAvatarUrl(),
                 u.getRoles().stream().map(Role::getName).sorted().toList(),
                 u.getPasswordHash() != null,
-                identities.findProvidersByUserId(u.getId()));
+                identities.findProvidersByUserId(u.getId()),
+                u.isActivityEmails());
     }
 
     private User get(Long id) {

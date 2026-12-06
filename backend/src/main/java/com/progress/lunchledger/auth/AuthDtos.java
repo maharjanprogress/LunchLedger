@@ -2,6 +2,7 @@ package com.progress.lunchledger.auth;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -67,13 +68,18 @@ public final class AuthDtos {
             @NotBlank(message = "Name is required") @Size(max = 120) String fullName) {
     }
 
+    /** {@code activityEmails}: email me when a friend records a lunch, payment or handover that involves me. */
+    public record EmailPreferencesRequest(@NotNull(message = "Choose on or off") Boolean activityEmails) {
+    }
+
     public record ChangePasswordRequest(
             String currentPassword,
             @NotBlank(message = "New password is required") @Size(min = 6, max = 100, message = "Password must be at least 6 characters") String newPassword) {
     }
 
     public record MeResponse(Long id, String username, String email, String fullName, String avatarUrl,
-                             List<String> roles, boolean hasPassword, List<String> linkedProviders) {
+                             List<String> roles, boolean hasPassword, List<String> linkedProviders,
+                             boolean activityEmails) {
     }
 
     public record AuthResponse(String token, MeResponse user) {
