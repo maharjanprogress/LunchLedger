@@ -74,6 +74,10 @@ export class AuthService {
   }
 
   /** Other devices are signed out; this one gets a fresh token. */
+  updateEmailPreferences(body: { activityEmails: boolean }): Observable<Me> {
+    return this.http.put<Me>('/api/auth/me/emails', body).pipe(tap((u) => this.user.set(u)));
+  }
+
   changePassword(body: { currentPassword?: string; newPassword: string }): Observable<Me> {
     return this.http.post<AuthResponse>('/api/auth/me/password', body).pipe(tap((r) => this.accept(r)), map((r) => r.user));
   }

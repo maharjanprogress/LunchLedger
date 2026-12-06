@@ -57,6 +57,10 @@ import { AvatarComponent } from '../../shared/avatar.component';
           <div class="sheet-head"><h2>Preferences</h2></div>
           <div class="sheet-body prefs">
             <mat-slide-toggle [checked]="theme.dark()" (change)="theme.toggle()">Dark theme</mat-slide-toggle>
+            <div class="pref">
+              <mat-slide-toggle [checked]="u.activityEmails" [disabled]="savingEmails()" (change)="setActivityEmails($event.checked)">Activity emails</mat-slide-toggle>
+              <p class="muted small">Email me at {{ u.email }} when a friend records a lunch, payment or handover that involves me, with what I owe them now.</p>
+            </div>
             <p class="muted small">Sign-in methods: {{ providers(u.linkedProviders, u.hasPassword) }}</p>
           </div>
         </section>
@@ -71,6 +75,7 @@ import { AvatarComponent } from '../../shared/avatar.component';
     .full, .row { grid-column: 1 / -1; }
     .row { display: flex; justify-content: flex-end; }
     .prefs { display: grid; gap: 10px; }
+    .pref p { margin: 2px 0 0 52px; }
     @media (max-width: 600px) { .f { grid-template-columns: 1fr; } }
   `,
 })
@@ -85,6 +90,15 @@ export class ProfilePage {
   });
   protected pw = this.fb.nonNullable.group({ currentPassword: [''], newPassword: ['', Validators.minLength(6)] });
   protected busy = signal(false);
+  protected savingEmails = signal(false);
+
+  setActivityEmails(on: boolean): void {
+    this.savingEmails.set(true);
+    this.auth.updateEmailPreferences({ activityEmails: on }).subscribe({
+      next: () => { this.savingEmails.set(false); this.toast.ok(on ? 'Activity emails are on.' : 'Activity emails are off.'); },
+      error: (e) => { this.savingEmails.set(false); this.toast.error(e); },
+    });
+  }
 
   saveProfile(): void {
     if (this.profile.invalid) return;
