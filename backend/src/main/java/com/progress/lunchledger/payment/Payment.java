@@ -52,6 +52,14 @@ public class Payment {
     @Column(length = 500)
     private String note;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private PaymentSource source = PaymentSource.MANUAL;
+
+    /** The Gmail message this payment was made from, if any. Unique per owner. */
+    @Column(name = "gmail_message_id", length = 64, updatable = false)
+    private String gmailMessageId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

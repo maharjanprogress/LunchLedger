@@ -1,0 +1,11 @@
+Hi [(${recipientName})],
+
+[(${subject})].
+
+LunchLedger found payment alerts in your Gmail that it couldn't record safely on its own: no username in the remarks, an amount it couldn't read, or a sender it couldn't verify. Nothing was added to anyone's balance. Open Payment settings to record or dismiss each one.
+
+Review payments: [(${actionUrl})]
+
+--
+LunchLedger · [(${appHost})]
+You're getting this because of activity on your LunchLedger account.

@@ -12,10 +12,19 @@ import { MatSelectModule } from '@angular/material/select';
 import { Observable } from 'rxjs';
 import { Api } from '../core/api.service';
 import { dateFromIso, errorMessage, isoFromPicker, rs, todayIso } from '../core/format';
-import { Colleague, Payment, PaymentMethod } from '../core/models';
+import { Colleague, Payment, PaymentMethod, PaymentRequest } from '../core/models';
 import { RsPipe } from './pipes';
 
-export interface PaymentDialogData { colleagueId?: number; payment?: Payment; }
+export interface PaymentDialogData {
+  colleagueId?: number;
+  payment?: Payment;
+  /** Starting values for a new payment, e.g. read from a bank alert that needs review. */
+  prefill?: { amount?: number; paidOn?: string; method?: PaymentMethod; note?: string };
+  /** A line under the title saying where the payment comes from. */
+  context?: string;
+  /** Saves a new payment some other way than POST /payments (e.g. against a reviewed email). */
+  submit?: (body: PaymentRequest) => Observable<Payment>;
+}
 
 @Component({
   standalone: true,
@@ -24,6 +33,7 @@ export interface PaymentDialogData { colleagueId?: number; payment?: Payment; }
   template: `
     <h2 mat-dialog-title>{{ data.payment ? 'Edit payment' : 'Record a payment' }}</h2>
     <mat-dialog-content>
+      @if (data.context) { <p class="context">{{ data.context }}</p> }
       <form [formGroup]="form" (ngSubmit)="save()" id="payment-form" class="grid">
         <mat-form-field class="full">
           <mat-label>Who paid you?</mat-label>
@@ -91,6 +101,7 @@ export interface PaymentDialogData { colleagueId?: number; payment?: Payment; }
     .lab { font-size: var(--t-sm); color: var(--ink-2); }
     .opt-bal { color: var(--ink-3); font-size: var(--t-sm); }
     .err { color: var(--danger); font-size: var(--t-sm); }
+    .context { color: var(--ink-2); font-size: var(--t-sm); margin-bottom: 8px; overflow-wrap: anywhere; }
     @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
   `,
 })
@@ -105,10 +116,10 @@ export class PaymentDialog {
 
   protected form = inject(FormBuilder).group({
     colleagueId: [this.data.payment?.colleagueId ?? this.data.colleagueId ?? null as number | null, Validators.required],
-    amount: [this.data.payment?.amount ?? null as number | null, [Validators.required, Validators.min(0.01)]],
-    paidOn: [dateFromIso(this.data.payment?.paidOn ?? todayIso()), Validators.required],
-    method: [(this.data.payment?.method ?? 'CASH') as PaymentMethod],
-    note: [this.data.payment?.note ?? ''],
+    amount: [this.data.payment?.amount ?? this.data.prefill?.amount ?? null as number | null, [Validators.required, Validators.min(0.01)]],
+    paidOn: [dateFromIso(this.data.payment?.paidOn ?? this.data.prefill?.paidOn ?? todayIso()), Validators.required],
+    method: [(this.data.payment?.method ?? this.data.prefill?.method ?? 'CASH') as PaymentMethod],
+    note: [this.data.payment?.note ?? this.data.prefill?.note ?? ''],
   });
   private colleagueId = toSignal(this.form.controls.colleagueId.valueChanges, { initialValue: this.form.controls.colleagueId.value });
   protected selected = computed(() => this.people().find((c) => c.id === this.colleagueId()));
@@ -126,7 +137,8 @@ export class PaymentDialog {
     const v = this.form.getRawValue();
     const body = { colleagueId: v.colleagueId!, amount: Number(v.amount), paidOn: isoFromPicker(v.paidOn!), method: v.method!, note: v.note || null };
     this.busy.set(true);
-    const req = this.data.payment ? this.api.updatePayment(this.data.payment.id, body) : this.api.createPayment(body);
+    const req = this.data.payment ? this.api.updatePayment(this.data.payment.id, body)
+      : this.data.submit ? this.data.submit(body) : this.api.createPayment(body);
     req.subscribe({
       next: (p) => this.ref.close(p),
       error: (e) => { this.busy.set(false); this.error.set(errorMessage(e)); },

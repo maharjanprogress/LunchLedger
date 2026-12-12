@@ -47,13 +47,14 @@
     <a routerLink="/lunches/new" class="fab" aria-label="Record lunch"><mat-icon>add</mat-icon></a>
     <a routerLink="/colleagues" routerLinkActive="on"><mat-icon>group</mat-icon><span>People</span></a>
     <button [matMenuTriggerFor]="moreMenu"><mat-icon>menu</mat-icon><span>More</span>
-      @if (requests() + tabsOwing() > 0) { <i class="dot" aria-label="New items"></i> }
+      @if (requests() + tabsOwing() + toReview() > 0) { <i class="dot" aria-label="New items"></i> }
     </button>
   </nav>
 </div>
 
 <mat-menu #userMenu="matMenu" xPosition="after">
   <a mat-menu-item routerLink="/profile"><mat-icon>person</mat-icon>Profile</a>
+  <a mat-menu-item routerLink="/settings/payments"><mat-icon>qr_code_2</mat-icon>Payment settings</a>
   <button mat-menu-item (click)="theme.toggle()">
     <mat-icon>{{ theme.dark() ? 'light_mode' : 'dark_mode' }}</mat-icon>{{ theme.dark() ? 'Light theme' : 'Dark theme' }}
   </button>

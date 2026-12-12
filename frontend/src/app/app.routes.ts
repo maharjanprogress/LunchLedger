@@ -47,6 +47,7 @@ export const routes: Routes = [
       { path: 'tabs', title: 'My tabs · LunchLedger', loadComponent: () => import('./pages/tabs/tabs.page').then((m) => m.TabsPage) },
       { path: 'tabs/:id', title: 'Tab · LunchLedger', loadComponent: () => import('./pages/tabs/tab-detail.page').then((m) => m.TabDetailPage) },
       { path: 'reports', title: 'Reports · LunchLedger', loadComponent: () => import('./pages/reports/reports.page').then((m) => m.ReportsPage) },
+      { path: 'settings/payments', title: 'Payment settings · LunchLedger', loadComponent: () => import('./pages/settings/payment-settings.page').then((m) => m.PaymentSettingsPage) },
       { path: 'profile', title: 'Profile · LunchLedger', loadComponent: () => import('./pages/profile/profile.page').then((m) => m.ProfilePage) },
     ],
   },

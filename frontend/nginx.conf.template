@@ -20,6 +20,9 @@ server {
   gzip_vary on;
   gzip_types text/css application/javascript application/json application/manifest+json image/svg+xml text/plain text/xml;
 
+  # Payment QR uploads are up to 1 MB (the backend refuses more); leave room for the multipart wrapper.
+  client_max_body_size 2m;
+
   # API and OAuth go to the backend; keep the public host so OAuth redirect URIs match.
   location ~ ^/(api|oauth2|login/oauth2)(/|$) {
     gzip off; # API responses carry tokens; leave them uncompressed (BREACH)

@@ -56,6 +56,27 @@ public class PaymentService {
         return PaymentResponse.of(p);
     }
 
+    /**
+     * Records a payment read from a Gmail message. Joins the caller's transaction, so the payment and the
+     * record that the message was processed commit or roll back together. The unique index on
+     * (owner, gmail_message_id) refuses a second payment for the same message.
+     */
+    @Transactional
+    public Payment recordFromGmail(Long ownerId, PaymentRequest req, String gmailMessageId) {
+        Payment p = new Payment();
+        p.setOwner(users.getReferenceById(ownerId));
+        apply(ownerId, p, req);
+        p.setSource(PaymentSource.GMAIL);
+        p.setGmailMessageId(gmailMessageId);
+        payments.save(p);
+        payments.flush();
+        ledger.reallocate(Set.of(p.getColleague().getId()));
+        // Same email to the payer as a payment recorded by hand (sent only if this transaction commits).
+        events.publishEvent(new PaymentChanged(Change.CREATED, p.getColleague().getId(), p.getAmount(), null,
+                p.getPaidOn(), p.getMethod()));
+        return p;
+    }
+
     @Transactional
     public PaymentResponse update(Long ownerId, Long id, PaymentRequest req) {
         Payment p = owned(ownerId, id);

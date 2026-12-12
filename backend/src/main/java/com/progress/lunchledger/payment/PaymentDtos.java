@@ -24,10 +24,10 @@ public final class PaymentDtos {
     }
 
     public record PaymentResponse(Long id, Long colleagueId, String colleagueName, BigDecimal amount, LocalDate paidOn,
-                                  PaymentMethod method, String note, Instant createdAt) {
-        static PaymentResponse of(Payment p) {
+                                  PaymentMethod method, String note, PaymentSource source, Instant createdAt) {
+        public static PaymentResponse of(Payment p) {
             return new PaymentResponse(p.getId(), p.getColleague().getId(), p.getColleague().getName(), p.getAmount(),
-                    p.getPaidOn(), p.getMethod(), p.getNote(), p.getCreatedAt());
+                    p.getPaidOn(), p.getMethod(), p.getNote(), p.getSource(), p.getCreatedAt());
         }
     }
 }

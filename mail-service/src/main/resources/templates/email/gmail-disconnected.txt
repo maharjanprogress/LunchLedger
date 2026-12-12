@@ -1,0 +1,11 @@
+Hi [(${recipientName})],
+
+Gmail payment checks have stopped for [(${gmailAddress})].
+
+Google stopped accepting LunchLedger's access to this inbox. Access was removed, or it expired. Until you reconnect, payments from bank alerts aren't recorded. When you reconnect, alerts that arrived in the meantime are picked up.
+
+Reconnect Gmail: [(${actionUrl})]
+
+--
+LunchLedger · [(${appHost})]
+You're getting this because of activity on your LunchLedger account.

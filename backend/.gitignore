@@ -6,6 +6,9 @@ target/
 
 .env
 
+# Local uploads (payment QR images)
+/data/
+
 ### STS ###
 .apt_generated
 .classpath

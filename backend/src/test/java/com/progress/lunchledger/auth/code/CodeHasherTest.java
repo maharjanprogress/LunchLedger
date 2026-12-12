@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class CodeHasherTest {
 
     private static CodeHasher hasher(String secret) {
-        return new CodeHasher(new AppProperties(null, null, null, new AppProperties.Jwt(secret, 72), null, null, null, null));
+        return new CodeHasher(new AppProperties(null, null, null, new AppProperties.Jwt(secret, 72), null, null, null, null, null, null));
     }
 
     private final CodeHasher hasher = hasher("secret-a");

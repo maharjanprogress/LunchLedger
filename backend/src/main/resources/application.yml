@@ -22,6 +22,11 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      # Payment QR images are capped at 1 MB each (checked again in PaymentQrService).
+      max-file-size: 1MB
+      max-request-size: 2MB
   jackson:
     time-zone: ${APP_TIMEZONE:Asia/Kathmandu}
     default-property-inclusion: non_null
@@ -72,7 +77,8 @@ app:
     github:
       client-id: ${GITHUB_CLIENT_ID:}
       client-secret: ${GITHUB_CLIENT_SECRET:}
-  # Emails (friend requests, sign-up and password reset codes) go to Kafka; mail-service/ renders and sends them.
+  # Emails (friend requests, sign-up and password reset codes, activity, payment tracking) go to Kafka;
+  # mail-service/ renders and sends them.
   mail:
     enabled: ${MAIL_ENABLED:true}
     topic: ${MAIL_TOPIC:email.send}
@@ -82,3 +88,10 @@ app:
     max-attempts: 5
     resend-wait: 60s
     max-per-hour: 5
+  # Gmail payment tracking reuses the Google OAuth client above. Leave GMAIL_TOKEN_KEY blank to turn it off.
+  gmail:
+    token-key: ${GMAIL_TOKEN_KEY:}
+    scheduler-enabled: ${GMAIL_SCHEDULER_ENABLED:true}
+    max-auto-amount: ${GMAIL_MAX_AUTO_AMOUNT:100000}
+  uploads:
+    dir: ${UPLOAD_DIR:./data/uploads}

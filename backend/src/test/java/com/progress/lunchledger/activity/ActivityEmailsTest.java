@@ -98,7 +98,7 @@ class ActivityEmailsTest {
     @BeforeEach
     void setUp() {
         emails = new ActivityEmails(lunches, colleagues, ledger, publisher, new AppProperties("Asia/Kathmandu",
-                "https://lunch.example.com/", null, null, null, null, null, null));
+                "https://lunch.example.com/", null, null, null, null, null, null, null, null));
         List<Colleague> all = List.of(me, kapil, babita, ram, sita);
         when(colleagues.findAllById(any())).thenAnswer(inv -> {
             List<Colleague> out = new ArrayList<>();

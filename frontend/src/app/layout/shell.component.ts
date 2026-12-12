@@ -12,7 +12,7 @@ import { RefreshService } from '../core/refresh.service';
 import { ThemeService } from '../core/theme.service';
 import { AvatarComponent } from '../shared/avatar.component';
 
-interface NavItem { path: string; label: string; icon: string; exact?: boolean; badge?: 'requests' | 'tabs'; }
+interface NavItem { path: string; label: string; icon: string; exact?: boolean; badge?: 'requests' | 'tabs' | 'review'; }
 
 @Component({
   selector: 'll-shell',
@@ -31,6 +31,7 @@ export class ShellComponent {
 
   protected readonly requests = signal(0);
   protected readonly tabsOwing = signal(0);
+  protected readonly toReview = signal(0);
 
   protected readonly nav: NavItem[] = [
     { path: '/', label: 'Dashboard', icon: 'space_dashboard', exact: true },
@@ -41,6 +42,7 @@ export class ShellComponent {
     { path: '/reports', label: 'Reports', icon: 'bar_chart' },
     { path: '/friends', label: 'Friends', icon: 'person_add', badge: 'requests' },
     { path: '/tabs', label: 'My tabs', icon: 'receipt_long', badge: 'tabs' },
+    { path: '/settings/payments', label: 'Payment settings', icon: 'qr_code_2', badge: 'review' },
   ];
   protected readonly more = this.nav.slice(3);
 
@@ -54,11 +56,17 @@ export class ShellComponent {
   }
 
   protected badge(item: NavItem): number {
-    return item.badge === 'requests' ? this.requests() : item.badge === 'tabs' ? this.tabsOwing() : 0;
+    switch (item.badge) {
+      case 'requests': return this.requests();
+      case 'tabs': return this.tabsOwing();
+      case 'review': return this.toReview();
+      default: return 0;
+    }
   }
 
   private loadBadges(): void {
     this.api.friendRequests().subscribe({ next: (r) => this.requests.set(r.incoming.length), error: () => {} });
     this.api.tabs().subscribe({ next: (t) => this.tabsOwing.set(t.tabs.filter((x) => x.totals.balance > 0).length), error: () => {} });
+    this.api.gmailReviewCount().subscribe({ next: (r) => this.toReview.set(r.count), error: () => {} });
   }
 }

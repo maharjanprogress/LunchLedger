@@ -46,7 +46,7 @@ class EmailCodeServiceTest {
     private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
     private final AppProperties props = new AppProperties("Asia/Kathmandu", "https://lunch.progress.com.np",
             null, new AppProperties.Jwt("test-secret", 72), null, null, null,
-            new AppProperties.EmailCodes(Duration.ofMinutes(10), 5, Duration.ofSeconds(60), 5));
+            new AppProperties.EmailCodes(Duration.ofMinutes(10), 5, Duration.ofSeconds(60), 5), null, null);
     private final CodeHasher hasher = new CodeHasher(props);
     private final EmailCodeService service = new EmailCodeService(codes, accounts, hasher, emails, passwordEncoder,
             props, Clock.fixed(NOW, ZoneOffset.UTC));

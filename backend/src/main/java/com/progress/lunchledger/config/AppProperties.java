@@ -2,6 +2,7 @@ package com.progress.lunchledger.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
 
@@ -14,8 +15,28 @@ public record AppProperties(
         Seed seed,
         OAuth oauth,
         Mail mail,
-        EmailCodes emailCodes
+        EmailCodes emailCodes,
+        Gmail gmail,
+        Uploads uploads
 ) {
+
+    /**
+     * Gmail payment tracking. Available only when Google sign-in is configured and {@code tokenKey} is set:
+     * refresh tokens are encrypted with it, so it must stay the same across restarts and instances.
+     *
+     * @param tokenKey         secret for encrypting stored Gmail refresh tokens (GMAIL_TOKEN_KEY)
+     * @param schedulerEnabled run the background sync on this instance (off in tests)
+     * @param maxAutoAmount    larger amounts are never credited automatically; they go to review
+     */
+    public record Gmail(String tokenKey, boolean schedulerEnabled, BigDecimal maxAutoAmount) {
+        public boolean hasTokenKey() {
+            return tokenKey != null && !tokenKey.isBlank();
+        }
+    }
+
+    /** Where uploaded files (payment QR images) are kept. In Docker this is a mounted volume. */
+    public record Uploads(String dir) {
+    }
 
     /** Email requests for the mail service. With {@code enabled=false} nothing is published (e.g. no Kafka locally). */
     public record Mail(boolean enabled, String topic) {

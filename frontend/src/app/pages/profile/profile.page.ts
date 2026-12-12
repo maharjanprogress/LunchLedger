@@ -5,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/format';
 import { ThemeService } from '../../core/theme.service';
@@ -13,7 +14,7 @@ import { AvatarComponent } from '../../shared/avatar.component';
 
 @Component({
   standalone: true,
-  imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSlideToggleModule, AvatarComponent],
+  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatSlideToggleModule, AvatarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page narrow">
@@ -51,6 +52,11 @@ import { AvatarComponent } from '../../shared/avatar.component';
             </mat-form-field>
             <div class="row"><button mat-stroked-button type="submit" [disabled]="!pw.controls.newPassword.value">Update password</button></div>
           </form>
+        </section>
+
+        <section class="sheet">
+          <div class="sheet-head"><h2>Getting paid</h2><a mat-button routerLink="/settings/payments">Payment settings</a></div>
+          <p class="sheet-body muted">Add your payment QR codes, and let LunchLedger record payments from your bank's email alerts.</p>
         </section>
 
         <section class="sheet">

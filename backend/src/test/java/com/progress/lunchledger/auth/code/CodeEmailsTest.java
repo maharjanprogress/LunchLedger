@@ -28,7 +28,7 @@ class CodeEmailsTest {
     private final EmailPublisher publisher = mock(EmailPublisher.class);
     private final CodeEmails emails = new CodeEmails(publisher, new AppProperties("Asia/Kathmandu",
             "https://lunch.progress.com.np/", null, null, null, null, new AppProperties.Mail(true, "email.send"),
-            new AppProperties.EmailCodes(Duration.ofMinutes(10), 5, Duration.ofSeconds(60), 5)));
+            new AppProperties.EmailCodes(Duration.ofMinutes(10), 5, Duration.ofSeconds(60), 5), null, null));
 
     private EmailMessage published() {
         ArgumentCaptor<EmailMessage> msg = ArgumentCaptor.forClass(EmailMessage.class);

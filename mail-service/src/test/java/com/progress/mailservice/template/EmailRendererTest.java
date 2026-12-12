@@ -365,4 +365,41 @@ class EmailRendererTest {
         assertThatThrownBy(() -> renderer.render(EmailTemplate.LUNCH_ACTIVITY, d))
                 .isInstanceOf(InvalidMessageException.class).hasMessageContaining("balance");
     }
+
+    @Test
+    void rendersGmailDisconnected() {
+        Map<String, String> d = new HashMap<>();
+        d.put("recipientName", "Asha Shrestha");
+        d.put("gmailAddress", "asha.alerts@gmail.com");
+        d.put("actionUrl", "https://lunch.progress.com.np/settings/payments");
+        d.put("appUrl", "https://lunch.progress.com.np");
+
+        RenderedEmail email = renderer.render(EmailTemplate.GMAIL_DISCONNECTED, d);
+
+        assertThat(email.subject()).isEqualTo("Gmail payment checks have stopped");
+        assertThat(email.html())
+                .contains(">asha.alerts@gmail.com</p>")
+                .contains(">Reconnect Gmail</a>")
+                .doesNotContain("background-color:#5F6B12"); // no avatar: there's no other person here
+        assertThat(email.text())
+                .contains("Gmail payment checks have stopped for asha.alerts@gmail.com.")
+                .contains("Reconnect Gmail: https://lunch.progress.com.np/settings/payments");
+    }
+
+    @Test
+    void reviewSubjectCountsEmails() {
+        Map<String, String> d = new HashMap<>();
+        d.put("recipientName", "Asha Shrestha");
+        d.put("count", "1");
+        d.put("actionUrl", "https://lunch.progress.com.np/settings/payments");
+        d.put("appUrl", "https://lunch.progress.com.np");
+
+        assertThat(renderer.render(EmailTemplate.GMAIL_REVIEW_NEEDED, d).subject()).isEqualTo("1 payment email needs your review");
+
+        d.put("count", "3");
+        RenderedEmail email = renderer.render(EmailTemplate.GMAIL_REVIEW_NEEDED, d);
+        assertThat(email.subject()).isEqualTo("3 payment emails need your review");
+        assertThat(email.html()).contains(">3 payment emails need your review</p>").contains(">Review payments</a>");
+        assertThat(email.text()).startsWith("Hi Asha Shrestha,").contains("3 payment emails need your review.");
+    }
 }

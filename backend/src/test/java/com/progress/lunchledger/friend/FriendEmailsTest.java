@@ -17,7 +17,7 @@ class FriendEmailsTest {
 
     private final EmailPublisher publisher = mock(EmailPublisher.class);
     private final FriendEmails emails = new FriendEmails(publisher, new AppProperties("Asia/Kathmandu",
-            "https://lunch.progress.com.np/", null, null, null, null, new AppProperties.Mail(true, "email.send"), null));
+            "https://lunch.progress.com.np/", null, null, null, null, new AppProperties.Mail(true, "email.send"), null, null, null));
 
     private static User user(long id, String username, String fullName, String email) {
         User u = new User();

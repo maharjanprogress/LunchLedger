@@ -50,7 +50,7 @@ import { DayPipe, RsPipe } from '../../shared/pipes';
               <ll-avatar [name]="p.colleagueName" [id]="p.colleagueId" [size]="32" />
               <a class="who" [routerLink]="['/colleagues', p.colleagueId]">
                 <b>{{ p.colleagueName }}</b>
-                <span>{{ p.paidOn | day }} · {{ method(p) }}@if (p.note) { · {{ p.note }} }</span>
+                <span>{{ p.paidOn | day }} · {{ method(p) }}@if (p.source === 'GMAIL') { · from email }@if (p.note) { · {{ p.note }} }</span>
               </a>
               <span class="fig paid num">{{ p.amount | rs }}</span>
               <button mat-icon-button [matMenuTriggerFor]="m" [attr.aria-label]="'Actions for payment from ' + p.colleagueName"><mat-icon>more_vert</mat-icon></button>

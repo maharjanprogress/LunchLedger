@@ -67,7 +67,16 @@ public enum EmailTemplate {
             case "removed", "deleted" -> "You no longer cover " + d.get("amount") + " of " + d.get("giverName") + "'s tab";
             default -> "You took over " + d.get("amount") + " of " + d.get("giverName") + "'s tab";
         };
-    });
+    }),
+
+    /** To the owner: Google stopped accepting LunchLedger's Gmail access, so payments aren't being checked. */
+    GMAIL_DISCONNECTED("gmail-disconnected", Fields.GMAIL_DISCONNECTED,
+            d -> "Gmail payment checks have stopped"),
+
+    /** To the owner: some payment alerts couldn't be recorded on their own. At most one per sync. */
+    GMAIL_REVIEW_NEEDED("gmail-review-needed", Fields.GMAIL_REVIEW,
+            d -> "1".equals(d.get("count")) ? "1 payment email needs your review"
+                    : d.get("count") + " payment emails need your review");
 
     private final String key;
     private final List<String> requiredFields;
@@ -130,5 +139,8 @@ public enum EmailTemplate {
             out.addAll(List.of(more));
             return List.copyOf(out);
         }
+
+        static final List<String> GMAIL_DISCONNECTED = List.of("recipientName", "gmailAddress", "actionUrl", "appUrl");
+        static final List<String> GMAIL_REVIEW = List.of("recipientName", "count", "actionUrl", "appUrl");
     }
 }

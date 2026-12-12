@@ -96,3 +96,30 @@ export const METHOD_SHORT: Record<string, string> = { CASH: 'Cash', WALLET: 'Wal
 export function plural(n: number, one: string, many = one + 's'): string {
   return `${n} ${n === 1 ? one : many}`;
 }
+
+const timeFmt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+
+/** An instant as Kathmandu wall time: "12 Dec, 3:40 pm". */
+export function fmtTime(iso?: string | null): string {
+  return iso ? timeFmt.format(new Date(iso)) : '—';
+}
+
+/** "just now", "5 min ago", "in 12 min", "3 h ago"; a day or more away shows the date and time. */
+export function relTime(iso: string | null | undefined, now = Date.now()): string {
+  if (!iso) return 'never';
+  const diff = Date.parse(iso) - now;
+  const mins = Math.round(Math.abs(diff) / 60000);
+  if (mins < 1) return diff > 0 ? 'in a moment' : 'just now';
+  if (mins < 60) return diff > 0 ? `in ${mins} min` : `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return diff > 0 ? `in ${hours} h` : `${hours} h ago`;
+  return fmtTime(iso);
+}
+
+/** 15 → "Every 15 minutes", 60 → "Every hour", 1440 → "Once a day". */
+export function intervalLabel(minutes: number): string {
+  if (minutes === 1440) return 'Once a day';
+  if (minutes === 60) return 'Every hour';
+  if (minutes < 60 || minutes % 60 !== 0) return `Every ${minutes} minutes`;
+  return `Every ${minutes / 60} hours`;
+}

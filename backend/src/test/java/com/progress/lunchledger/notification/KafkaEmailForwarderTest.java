@@ -36,7 +36,7 @@ class KafkaEmailForwarderTest {
 
     private KafkaEmailForwarder forwarder(boolean enabled) {
         return new KafkaEmailForwarder(kafka, json, new AppProperties(null, null, null, null, null, null,
-                new AppProperties.Mail(enabled, "email.send"), null));
+                new AppProperties.Mail(enabled, "email.send"), null, null, null));
     }
 
     @Test

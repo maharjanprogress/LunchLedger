@@ -22,6 +22,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      # Integration tests start Postgres with Testcontainers (Docker is preinstalled on the runner).
       - name: Test and package
         run: ./mvnw -B -ntp verify
 
@@ -42,7 +43,7 @@ jobs:
         run: ./mvnw -B -ntp verify
 
   frontend:
-    name: Frontend build
+    name: Frontend tests and build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -55,5 +56,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --no-audit --no-fund
+      - name: Unit tests
+        run: npx ng test --watch=false --browsers=ChromeHeadless
       - name: Production build
         run: npx ng build --configuration production

@@ -86,9 +86,10 @@ export interface LunchRequest {
   restaurantId: number; lunchDate: string; note?: string | null; items: LunchLineRequest[]; handovers?: LunchHandoverRequest[];
 }
 
+export type PaymentSource = 'MANUAL' | 'GMAIL';
 export interface Payment {
   id: number; colleagueId: number; colleagueName: string; amount: number; paidOn: string;
-  method: PaymentMethod; note?: string; createdAt: string;
+  method: PaymentMethod; note?: string; source: PaymentSource; createdAt: string;
 }
 export interface PaymentRequest { colleagueId: number; amount: number; paidOn?: string; method?: PaymentMethod; note?: string | null; }
 
@@ -109,7 +110,34 @@ export interface Friend { user: UserSummary; friendsSince?: string; myColleague?
 
 export interface TabSummary { tabId: number; owner: UserSummary; listedAs: string; totals: Totals; }
 export interface TabsResponse { totalOwed: number; tabs: TabSummary[]; }
-export interface TabDetail { tab: TabSummary; ledger: Ledger; }
+/** How to pay a tab's owner: their QR codes, and (if they track payments by email) what to write in the remarks. */
+export interface PayTo { qrCodes: QrCode[]; remarkHint?: string; canCheck: boolean; checkAvailableAt?: string; }
+export interface TabDetail { tab: TabSummary; ledger: Ledger; payTo: PayTo; }
+export type PayerCheckOutcome = 'RECORDED' | 'PENDING_REVIEW' | 'NOT_FOUND';
+export interface PayerCheckResponse { outcome: PayerCheckOutcome; amount?: number; checkAvailableAt?: string; }
+
+// Payment QR codes
+export interface QrCode { id: number; label: string; details?: string; contentType: string; sizeBytes: number; createdAt: string; }
+export interface QrCodeRequest { label: string; details?: string | null; }
+
+// Gmail payment tracking
+export type GmailStatus = 'DISCONNECTED' | 'ACTIVE' | 'NEEDS_RECONNECT';
+export interface GmailSender { address: string; method: PaymentMethod; includesRemarks: boolean; }
+export interface GmailSettings {
+  available: boolean; status: GmailStatus; monitoring: boolean; gmailAddress?: string;
+  connectedAt?: string; monitoringSince?: string; lastSyncAt?: string; lastSuccessAt?: string; nextSyncAt?: string;
+  lastError?: string; lastRunCredited?: number; lastRunReview?: number;
+  keywords: string[]; senders: GmailSender[]; intervalMinutes: number; intervalOptions: number[];
+  maxAutoAmount: number; checkAvailableAt?: string; reviewCount: number;
+}
+export interface GmailSettingsRequest { keywords: string[]; senders: GmailSender[]; intervalMinutes: number; }
+export type MessageOutcome = 'CREDITED' | 'REVIEW' | 'RECORDED' | 'DISMISSED' | 'IGNORED';
+export interface GmailMessage {
+  id: number; receivedAt: string; sender: string; subject?: string; outcome: MessageOutcome; reason?: string; detail?: string;
+  amount?: number; username?: string; colleagueId?: number; colleagueName?: string; paymentId?: number;
+  method?: PaymentMethod; gmailUrl?: string;
+}
+export interface GmailActivity { review: GmailMessage[]; recent: GmailMessage[]; }
 
 export interface OutstandingColleague {
   colleagueId: number; name: string; linkedUser?: UserSummary; balance: number; unpaidCount: number; lastLunchDate?: string;

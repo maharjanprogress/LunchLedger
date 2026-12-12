@@ -21,7 +21,7 @@ import static org.mockito.Mockito.when;
 class JwtAuthFilterTest {
 
     private final JwtService jwt = new JwtService(new AppProperties(null, null, null,
-            new AppProperties.Jwt("test-secret", 72), null, null, null, null));
+            new AppProperties.Jwt("test-secret", 72), null, null, null, null, null, null));
     private final UserRepository users = mock(UserRepository.class);
     private final JwtAuthFilter filter = new JwtAuthFilter(jwt, users);
 
